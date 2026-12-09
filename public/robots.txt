@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+
+# კერძო / ავტორიზაციასთან დაკავშირებული გვერდები
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /profile
+Disallow: /senderProfile
+Disallow: /driverProfile
+Disallow: /senderProfile-android
+Disallow: /driverProfile-android
+
+# ტექნიკური გვერდები, რომლებიც route-ებად გაქვს გახსნილი
+Disallow: /navbar
+Disallow: /footer
+
+# API
+Disallow: /api/
+
+Sitemap: https://www.ggzavna.ge/sitemap.xml

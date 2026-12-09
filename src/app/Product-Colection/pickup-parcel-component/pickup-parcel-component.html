@@ -1,0 +1,352 @@
+<section class="pickup-parcel-wrapper">
+  <div class="pickup-parcel-container">
+
+    <div class="pickup-header">
+      <button class="back-btn" (click)="goBack()">
+        <span>←</span>
+        <span>უკან</span>
+      </button>
+      <h1 class="pickup-title">🚚 განცხადების დამატება</h1>
+      <div></div>
+    </div>
+
+    <div class="steps-progress">
+      <div class="step-indicator" [class.active]="currentStep === 'trip-plan'" [class.completed]="currentStep === 'success'">
+        <div class="step-circle">I</div>
+        <div class="step-label">გეგმა</div>
+      </div>
+      <div class="step-line" [class.completed]="currentStep === 'success'"></div>
+
+      <div class="step-indicator" [class.active]="currentStep === 'success'">
+        <div class="step-circle">II</div>
+        <div class="step-label">დასრულდა</div>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span class="alert-icon">⚠️</span>
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success">
+      <span class="alert-icon">✓</span>
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="currentStep === 'trip-plan'" class="step-content">
+      <div class="section-header">
+        <h2>განათავსეთ თქვენი მგზავრობის განცხადება</h2>
+        <p>მიუთითეთ დეტალები და გამგზავნები თავად გამოგიკავშირდებიან!</p>
+      </div>
+
+      <form [formGroup]="tripForm" class="trip-form">
+        <div class="form-row-2">
+          <!-- ✅ "საიდან" — ტექსტური input + ავტოკომპლიტ dropdown -->
+          <div class="form-group autocomplete-wrapper" [class.dropdown-open]="showFromDropdown">
+            <label class="form-label">საიდან (ქალაქი)</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="from"
+              placeholder="დაწერეთ ან აირჩიეთ ქალაქი"
+              autocomplete="off"
+              [class.has-error]="isFieldInvalid('from')"
+              (input)="onFromInput($event)"
+              (focus)="onFromFocus()"
+              (blur)="onFromBlur()"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('from') && !showFromDropdown">საწყისი ქალაქი აუცილებელია</span>
+
+            <ul class="autocomplete-dropdown" *ngIf="showFromDropdown && filteredFromCities.length > 0">
+              <li
+                *ngFor="let city of filteredFromCities"
+                class="autocomplete-item"
+                (mousedown)="$event.preventDefault(); selectFromCity(city)"
+              >
+                {{ city }}
+              </li>
+            </ul>
+            <div class="autocomplete-dropdown autocomplete-empty" *ngIf="showFromDropdown && filteredFromCities.length === 0">
+              ქალაქი ვერ მოიძებნა
+            </div>
+          </div>
+
+          <!-- ✅ "სად" — ტექსტური input + ავტოკომპლიტ dropdown -->
+          <div class="form-group autocomplete-wrapper" [class.dropdown-open]="showToDropdown">
+            <label class="form-label">სად (ქალაქი)</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="to"
+              placeholder="დაწერეთ ან აირჩიეთ ქალაქი"
+              autocomplete="off"
+              [class.has-error]="isFieldInvalid('to')"
+              (input)="onToInput($event)"
+              (focus)="onToFocus()"
+              (blur)="onToBlur()"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('to') && !showToDropdown">დანიშნულების ქალაქი აუცილებელია</span>
+
+            <ul class="autocomplete-dropdown" *ngIf="showToDropdown && filteredToCities.length > 0">
+              <li
+                *ngFor="let city of filteredToCities"
+                class="autocomplete-item"
+                (mousedown)="$event.preventDefault(); selectToCity(city)"
+              >
+                {{ city }}
+              </li>
+            </ul>
+            <div class="autocomplete-dropdown autocomplete-empty" *ngIf="showToDropdown && filteredToCities.length === 0">
+              ქალაქი ვერ მოიძებნა
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">გამგზავრების თარიღი</label>
+            <input
+              type="date"
+              class="form-input"
+              formControlName="departureDate"
+              [class.has-error]="isFieldInvalid('departureDate')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('departureDate')">თარიღი აუცილებელია</span>
+          </div>
+
+          <!-- ✅ გამგზავრების დრო — 24-საათიანი ფორმატი (საათი + წუთი), AM/PM-ის გარეშე -->
+          <div class="form-group">
+            <label class="form-label">გამგზავრების დრო (24 საათი)</label>
+            <div class="time-select-row">
+              <select
+                class="form-input time-select"
+                formControlName="departureHour"
+                [class.has-error]="isFieldInvalid('departureHour')"
+              >
+                <option value="" disabled>სთ</option>
+                <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
+              </select>
+
+              <span class="time-separator">:</span>
+
+              <select
+                class="form-input time-select"
+                formControlName="departureMinute"
+                [class.has-error]="isFieldInvalid('departureMinute')"
+              >
+                <option value="" disabled>წთ</option>
+                <option *ngFor="let m of minutes" [value]="m">{{ m }}</option>
+              </select>
+            </div>
+            <span class="error-text" *ngIf="isFieldInvalid('departureHour') || isFieldInvalid('departureMinute')">დრო აუცილებელია</span>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">თავისუფალი ადგილი (კგ)</label>
+            <input
+              type="number"
+              class="form-input"
+              formControlName="availableSpace"
+              placeholder="50"
+              min="1"
+              [class.has-error]="isFieldInvalid('availableSpace')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('availableSpace')">ადგილი აუცილებელია</span>
+          </div>
+
+          <!-- ✅ ფასი — სურვილისამებრ -->
+          <div class="form-group">
+            <label class="form-label">ფასი (₾) (სურვილისამებრ)</label>
+            <input
+              type="number"
+              class="form-input"
+              formControlName="pricePerKg"
+              placeholder="0.50"
+              min="0.1"
+              step="0.01"
+              [class.has-error]="isFieldInvalid('pricePerKg')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('pricePerKg')">ფასი უნდა იყოს მინიმუმ 0.1 ₾</span>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">პირადი ნომერი</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="personalNumber"
+              placeholder="0100XXXXXXX"
+              maxlength="11"
+              inputmode="numeric"
+              [class.has-error]="isFieldInvalid('personalNumber')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('personalNumber')">პირადი ნომერი აუცილებელია</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ტელეფონის ნომერი</label>
+            <input
+              type="tel"
+              class="form-input"
+              formControlName="senderPhone"
+              placeholder="+995 5XX XX XX XX"
+              inputmode="tel"
+              [class.has-error]="isFieldInvalid('senderPhone')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('senderPhone')">ტელეფონის ნომერი აუცილებელია</span>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">მანქანის მოდელი (სურვილისამებრ)</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="carModel"
+              placeholder="მაგ. Toyota Corolla"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">სახელმწიფო ნომერი (სურვილისამებრ)</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="carPlate"
+              placeholder="მაგ. AB-123-CD"
+            />
+          </div>
+        </div>
+
+        <!-- ✅ მანქანის ფოტოს ატვირთვა -->
+        <div class="form-group">
+          <label class="form-label">მანქანის ფოტო (არასავალდებულო, მაქს. 3)</label>
+
+          <div class="image-upload-area">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              (change)="onImagesSelected($event)"
+              class="file-input-hidden"
+              id="carImages"
+              #imageInput
+              [disabled]="isProcessingImages"
+            />
+            <label
+              for="carImages"
+              class="upload-trigger-btn"
+              *ngIf="imagePreviews.length < maxImages && !isProcessingImages"
+            >
+              <span class="upload-icon">🚗</span>
+              <span>ატვირთეთ ფოტო</span>
+              <span class="upload-hint">{{ imagePreviews.length }}/{{ maxImages }}</span>
+            </label>
+
+            <div class="image-processing-indicator" *ngIf="isProcessingImages">
+              <span>⏳ ფოტო მუშავდება...</span>
+            </div>
+
+            <div class="image-previews" *ngIf="imagePreviews.length > 0">
+              <div class="image-preview-item" *ngFor="let preview of imagePreviews; let i = index">
+                <img [src]="preview" alt="მანქანის ფოტო" />
+                <button
+                  type="button"
+                  class="remove-image-btn"
+                  (click)="removeImage(i)"
+                  [disabled]="isProcessingImages"
+                  aria-label="ფოტოს წაშლა"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <span class="error-text" *ngIf="imageError">{{ imageError }}</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">დამატებითი კომენტარი (სურვილისამებრ)</label>
+          <textarea
+            class="form-input form-textarea"
+            formControlName="comments"
+            placeholder="მაგ. კომფორტული სედანი, კონდიციონერი აქვს..."
+            rows="2"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="submitTrip()"
+            [disabled]="isLoading"
+          >
+            {{ isLoading ? 'თავსდება...' : '✓ განცხადების დამატება' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div *ngIf="currentStep === 'success'" class="step-content">
+      <div class="success-container">
+        <div class="success-icon">✓</div>
+        <h2>განცხადება წარმატებით დაემატა!</h2>
+
+        <div class="trip-info-card" *ngIf="createdTrip">
+          <h3>📋 განთავსებული ქარდი</h3>
+
+          <div class="summary-images" *ngIf="imagePreviews.length > 0">
+            <img
+              *ngFor="let preview of imagePreviews"
+              [src]="preview"
+              alt="მანქანის ფოტო"
+              class="summary-image-thumb"
+            />
+          </div>
+
+          <div class="info-grid">
+            <div class="info-row">
+              <span class="label">მარშრუტი:</span>
+              <span class="value">{{ createdTrip.from }} → {{ createdTrip.to }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">გამგზავრება:</span>
+              <span class="value">{{ formatDateTime(createdTrip.departureDate) }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">თავისუფალი ადგილი:</span>
+              <span class="value">{{ createdTrip.availableSpace }} კგ</span>
+            </div>
+            <div class="info-row">
+              <span class="label">ფასი:</span>
+              <span class="value">
+                {{ createdTrip.pricePerKg ? (createdTrip.pricePerKg + ' ₾/კგ') : 'შეთანხმებით' }}
+              </span>
+            </div>
+            <div class="info-row" *ngIf="createdTrip.carModel">
+              <span class="label">მანქანა:</span>
+              <span class="value">{{ createdTrip.carModel }} ({{ createdTrip.carPlate || 'ნომრის გარეშე' }})</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="returnToProfile()"
+          >
+            ✓ პროფილზე დაბრუნება
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

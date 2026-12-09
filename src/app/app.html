@@ -1,0 +1,17 @@
+<header *ngIf="!isNativeApp">
+  <app-navbar></app-navbar>
+  <div style="margin-top: 20px;"></div>
+</header>
+<app-pushnofication></app-pushnofication>
+
+<app-toast-notifications></app-toast-notifications>
+
+<main [class.native-app-padding]="isNativeApp" appPullToRefresh>
+  <router-outlet></router-outlet>
+</main>
+
+<footer>
+  <app-footer></app-footer>
+</footer>
+
+<app-bottom-navbar *ngIf="isNativeApp"></app-bottom-navbar>

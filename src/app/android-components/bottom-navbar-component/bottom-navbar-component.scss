@@ -1,0 +1,646 @@
+// ShadowDom encapsulation — ყველა სტილი მხოლოდ ამ კომპონენტში მოქმედებს
+
+:host {
+  --navy: #0b2a7a;
+  --navy-soft: #64718f;
+  --orange: #ff6a00;
+  --orange-light: #ff8a1f;
+  --surface: rgba(255, 255, 255, 0.94);
+  --bar-height: 68px;
+  --sheet-bottom: calc(var(--bar-height) + 34px + env(safe-area-inset-bottom, 0px));
+
+  display: block;
+  font-family: 'Noto Sans Georgian', 'BPG Nino Mtavruli', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ======================================
+// BAR
+// ======================================
+
+.bottom-navbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.bar {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: stretch;
+  max-width: 520px;
+  height: var(--bar-height);
+  margin: 0 auto;
+  padding: 0 6px;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(11, 42, 122, 0.07);
+  border-radius: 26px;
+  box-shadow:
+    0 10px 30px rgba(11, 42, 122, 0.16),
+    0 2px 6px rgba(11, 42, 122, 0.08);
+}
+
+// ======================================
+// NAV ITEM
+// ======================================
+
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  color: var(--navy-soft);
+  font-family: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
+
+  .nav-icon-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 30px;
+    border-radius: 15px;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .label {
+    max-width: 100%;
+    padding: 0 2px;
+    overflow: hidden;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:active .nav-icon-wrap {
+    transform: scale(0.9);
+  }
+
+  &.active {
+    color: var(--orange);
+
+    .nav-icon-wrap {
+      background: rgba(255, 106, 0, 0.13);
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 22px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, var(--orange-light), var(--orange));
+    }
+  }
+}
+
+// ======================================
+// BADGE (წაუკითხავი შეტყობინებები)
+// ======================================
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  background: #e5334b;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  box-sizing: content-box;
+  animation: badge-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+// ======================================
+// PROFILE AVATAR
+// ======================================
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, var(--navy), #1f57c7);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(11, 42, 122, 0.25);
+  transition: box-shadow 0.2s ease;
+}
+
+.profile-item.active .profile-avatar {
+  box-shadow: 0 0 0 2px var(--orange);
+}
+
+// ======================================
+// PLUS BUTTON
+// ======================================
+
+.add-slot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.plus-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 0 10px;
+  color: var(--orange);
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  .plus-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin-top: -26px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--orange-light), var(--orange));
+    border: 4px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 10px 22px rgba(255, 106, 0, 0.45);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  }
+
+  .plus-icon {
+    width: 26px;
+    height: 26px;
+    transition: transform 0.3s ease;
+
+    &--user {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .plus-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  &:active .plus-circle {
+    transform: scale(0.92);
+  }
+
+  &.open {
+    .plus-circle {
+      background: linear-gradient(135deg, #12378f, var(--navy));
+      box-shadow: 0 10px 22px rgba(11, 42, 122, 0.4);
+    }
+
+    .plus-icon:not(.plus-icon--user) {
+      transform: rotate(135deg);
+    }
+
+    .plus-label {
+      color: var(--navy);
+    }
+  }
+}
+
+// ======================================
+// BACKDROP + SHEETS
+// ======================================
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: rgba(8, 20, 56, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: fade-in 0.2s ease;
+}
+
+.sheet {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sheet-bottom);
+  z-index: 999;
+  display: grid;
+  gap: 10px;
+  width: min(calc(100% - 24px), 496px);
+  max-height: calc(100vh - var(--sheet-bottom) - 24px);
+  padding: 14px;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(11, 42, 122, 0.28);
+  transform: translateX(-50%);
+  animation: sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  // პატარა "კუდი" ღილაკისკენ
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 3px;
+    transform: translateX(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  &--notif {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+
+    // შეტყობინებების ღილაკი მე-4 სვეტშია (70%)
+    &::after {
+      left: 70%;
+    }
+  }
+}
+
+.sheet__title {
+  margin: 2px 4px 2px;
+  color: var(--navy-soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+// ======================================
+// ADD OPTIONS
+// ======================================
+
+.add-option {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  text-align: left;
+  background: #f5f8ff;
+  border: 1px solid rgba(11, 42, 122, 0.08);
+  border-radius: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .option-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: #fff;
+    border-radius: 15px;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .option-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    small {
+      color: var(--navy-soft);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+  }
+
+  .option-arrow {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    color: var(--navy-soft);
+  }
+
+  &--send {
+    background: #fff5ec;
+    border-color: rgba(255, 106, 0, 0.18);
+
+    .option-icon {
+      background: linear-gradient(135deg, var(--orange-light), var(--orange));
+      box-shadow: 0 6px 14px rgba(255, 106, 0, 0.35);
+    }
+  }
+
+  &--ride {
+    background: #eef3ff;
+    border-color: rgba(31, 87, 199, 0.18);
+
+    .option-icon {
+      background: linear-gradient(135deg, #2a63d4, var(--navy));
+      box-shadow: 0 6px 14px rgba(11, 42, 122, 0.35);
+    }
+  }
+}
+
+// ======================================
+// INFO CHIPS (როგორ მუშაობს / წესები / კონტაქტი)
+// ======================================
+
+.info-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(11, 42, 122, 0.14);
+}
+
+.info-chip {
+  padding: 8px 14px;
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  background: #f5f8ff;
+  border: 1px solid rgba(11, 42, 122, 0.1);
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: #e6eeff;
+  }
+}
+
+// ======================================
+// NOTIFICATIONS SHEET
+// ======================================
+
+.notif-header,
+.notif-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #fff;
+}
+
+.notif-header {
+  border-bottom: 1px solid rgba(11, 42, 122, 0.08);
+
+  h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.notif-footer {
+  justify-content: center;
+  border-top: 1px solid rgba(11, 42, 122, 0.08);
+  border-radius: 0 0 28px 28px;
+}
+
+.link-button {
+  padding: 4px 6px;
+  color: var(--orange);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.notif-list {
+  position: relative;
+  z-index: 1;
+  max-height: min(52vh, 380px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: #fff;
+  overscroll-behavior: contain;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  font-family: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: #f5f8ff;
+  }
+
+  &__icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: 12px;
+
+    &--orange { color: var(--orange); background: rgba(255, 106, 0, 0.13); }
+    &--teal   { color: #0f9d8a;       background: rgba(15, 157, 138, 0.13); }
+    &--navy   { color: var(--navy);   background: rgba(11, 42, 122, 0.1); }
+    &--red    { color: #e5334b;       background: rgba(229, 51, 75, 0.12); }
+    &--blue   { color: #1f57c7;       background: rgba(31, 87, 199, 0.12); }
+    &--green  { color: #1f9d55;       background: rgba(31, 157, 85, 0.13); }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    small {
+      color: #8b96b0;
+      font-size: 11px;
+    }
+  }
+
+  &__text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--navy-soft);
+    font-size: 12.5px;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  &__dot {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    margin-top: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18);
+  }
+}
+
+.notif-empty {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 20px;
+  color: var(--navy-soft);
+  background: #fff;
+
+  svg {
+    width: 38px;
+    height: 38px;
+    opacity: 0.6;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+}
+
+// ======================================
+// ANIMATIONS
+// ======================================
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes badge-pop {
+  from { transform: scale(0.4); }
+  to   { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+// ძალიან პატარა ეკრანები
+@media (max-width: 360px) {
+  .nav-item .label,
+  .plus-button .plus-label {
+    font-size: 9.5px;
+  }
+
+  .nav-item .nav-icon-wrap {
+    width: 38px;
+  }
+}

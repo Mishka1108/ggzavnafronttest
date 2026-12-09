@@ -1,0 +1,11 @@
+
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/gadazidva/browser",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="hero-title">
+  <span class="blob blob--1" aria-hidden="true"></span>
+  <span class="blob blob--2" aria-hidden="true"></span>
+
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <p class="hero__badge"><span aria-hidden="true">🚚</span> მარტივი • მოხერხებული • მთელი საქართველო</p>
+
+      <h1 id="hero-title" class="hero__title">
+        გააგზავნე ნებისმიერი ნივთი
+        <span>საქართველოს ნებისმიერ ქალაქში</span>
+      </h1>
+
+      <p class="hero__lead">
+        იპოვე მძღოლი, რომელიც უკვე მიდის შენთვის სასურველი მიმართულებით და პირდაპირ შეთანხმდი ფასზე.
+      </p>
+
+      <div class="hero__actions">
+        <button type="button" class="btn btn--primary btn--lg" (click)="startAsSender()">ამანათის გაგზავნა</button>
+        <button type="button" class="btn btn--ghost btn--lg" (click)="startAsDriver()">მძღოლი ვარ, ამანათს წავიღებ</button>
+      </div>
+
+      <p class="hero__hint" *ngIf="!isLoggedIn">უფასო რეგისტრაცია, დაახლოებით 1–2 წუთი</p>
+
+      <ul class="hero__tags" aria-label="რისი გაგზავნა შეიძლება">
+        <li *ngFor="let tag of tags">{{ tag }}</li>
+      </ul>
+    </div>
+
+    <div class="stage">
+      <span class="sticker sticker--a" aria-hidden="true">📦</span>
+      <span class="sticker sticker--b" aria-hidden="true">🛋️</span>
+      <span class="sticker sticker--c" aria-hidden="true">🚲</span>
+
+      <form class="search" role="search" aria-label="მძღოლების ძიება მარშრუტით" (ngSubmit)="search()">
+        <div class="search__head">
+          <p class="search__title">იპოვე მძღოლი</p>
+          <p class="search__sub">აირჩიე მარშრუტი და ნახე, ვინ მიდის შენს მიმართულებით</p>
+        </div>
+
+        <div class="search__field">
+          <label for="search-from">საიდან</label>
+          <select id="search-from" name="from" [(ngModel)]="searchFrom">
+            <option value="">ნებისმიერი ქალაქი</option>
+            <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
+          </select>
+        </div>
+
+        <button type="button" class="search__swap" (click)="swapCities()" aria-label="მიმართულების შებრუნება">
+          <span aria-hidden="true">⇅</span>
+        </button>
+
+        <div class="search__field">
+          <label for="search-to">სად</label>
+          <select id="search-to" name="to" [(ngModel)]="searchTo">
+            <option value="">ნებისმიერი ქალაქი</option>
+            <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--lg btn--block search__submit">მძღოლების ძებნა</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ანიმირებული გზა -->
+  <div class="road" aria-hidden="true">
+    <div class="road__line"></div>
+    <span class="road__truck">🚚</span>
+    <span class="road__stop road__stop--start">ბათუმი</span>
+    <span class="road__stop road__stop--mid">ქუთაისი</span>
+    <span class="road__stop road__stop--end">თბილისი</span>
+  </div>
+</section>
+
+<!-- ============ ამანათების განცხადებები ============ -->
+<section class="listings" aria-labelledby="requests-title">
+  <header class="section-head">
+    <div>
+      <h2 id="requests-title" class="section-title">ამანათები, რომლებიც მძღოლს ელოდება</h2>
+      <p class="section-sub">გზაში ხარ? აირჩიე ამანათი შენი მარშრუტიდან</p>
+    </div>
+    <a class="link-more" routerLink="/listing">ყველას ნახვა</a>
+  </header>
+
+  <div class="skeleton-row" *ngIf="isLoadingRequests" aria-busy="true" aria-label="განცხადებები იტვირთება">
+    <div class="skeleton-card" *ngFor="let s of skeletons"></div>
+  </div>
+
+  <div class="state" *ngIf="!isLoadingRequests && requestsFailed" role="alert">
+    <p class="state__title">განცხადებები ვერ ჩაიტვირთა</p>
+    <p class="state__text">შეამოწმე ინტერნეტი და სცადე თავიდან.</p>
+    <button type="button" class="btn btn--outline" (click)="loadRecentRequests()">თავიდან ცდა</button>
+  </div>
+
+  <div class="state" *ngIf="!isLoadingRequests && !requestsFailed && recentRequests.length === 0">
+    <p class="state__title">ჯერ ამანათის განცხადება არ არის</p>
+    <p class="state__text">გამოაქვეყნე პირველი და მძღოლები შენს მარშრუტზე დაგიკავშირდებიან.</p>
+    <button type="button" class="btn btn--primary" (click)="startAsSender()">ამანათის გაგზავნა</button>
+  </div>
+
+  <div class="carousel" *ngIf="!isLoadingRequests && recentRequests.length > 0">
+    <button type="button" class="carousel__arrow carousel__arrow--left" (click)="scrollCarousel(requestsTrack, -1)" aria-label="წინა განცხადებები">‹</button>
+
+    <ul class="carousel__track" #requestsTrack tabindex="0" aria-label="ამანათების განცხადებები">
+      <li *ngFor="let request of recentRequests; trackBy: trackById">
+        <article class="listing-card">
+          <div class="listing-card__image">
+            <img
+              *ngIf="request.images && request.images.length > 0; else noRequestImage"
+              [src]="request.images[0]"
+              [alt]="'ამანათი: ' + request.from + ' – ' + request.to"
+              loading="lazy" />
+            <ng-template #noRequestImage><span class="listing-card__placeholder" aria-hidden="true">📦</span></ng-template>
+            <span class="listing-card__count" *ngIf="request.images && request.images.length > 1">
+              +{{ request.images.length - 1 }} ფოტო
+            </span>
+          </div>
+
+          <div class="listing-card__body">
+            <p class="listing-card__who">{{ shortName(request.senderName, 'გამგზავნი') }}</p>
+
+            <p class="route">
+              <span class="route__city">{{ request.from }}</span>
+              <span class="route__arrow" aria-label="–">→</span>
+              <span class="route__city">{{ request.to }}</span>
+            </p>
+
+            <dl class="facts">
+              <div><dt>წონა</dt><dd>{{ request.weight }} კგ</dd></div>
+              <div><dt>დაემატა</dt><dd>{{ timeAgo(request.createdAt) }}</dd></div>
+            </dl>
+
+            <a class="btn btn--primary btn--block" [routerLink]="'/request/' + request._id">
+              განცხადების ნახვა
+              <span class="sr-only">: {{ request.from }} – {{ request.to }}</span>
+            </a>
+          </div>
+        </article>
+      </li>
+    </ul>
+
+    <button type="button" class="carousel__arrow carousel__arrow--right" (click)="scrollCarousel(requestsTrack, 1)" aria-label="შემდეგი განცხადებები">›</button>
+  </div>
+</section>
+
+<!-- ============ მძღოლების მგზავრობები ============ -->
+<section class="listings listings--trips" aria-labelledby="trips-title">
+  <header class="section-head">
+    <div>
+      <h2 id="trips-title" class="section-title">მძღოლები, რომლებიც მალე მიდიან</h2>
+      <p class="section-sub">აირჩიე მძღოლი, რომელიც შენს მიმართულებით მიემგზავრება</p>
+    </div>
+    <a class="link-more" routerLink="/listing">ყველას ნახვა</a>
+  </header>
+
+  <div class="skeleton-row" *ngIf="isLoadingTrips" aria-busy="true" aria-label="მგზავრობები იტვირთება">
+    <div class="skeleton-card" *ngFor="let s of skeletons"></div>
+  </div>
+
+  <div class="state" *ngIf="!isLoadingTrips && tripsFailed" role="alert">
+    <p class="state__title">მგზავრობები ვერ ჩაიტვირთა</p>
+    <p class="state__text">შეამოწმე ინტერნეტი და სცადე თავიდან.</p>
+    <button type="button" class="btn btn--outline" (click)="loadRecentTrips()">თავიდან ცდა</button>
+  </div>
+
+  <div class="state" *ngIf="!isLoadingTrips && !tripsFailed && recentTrips.length === 0">
+    <p class="state__title">ჯერ მგზავრობა არ არის დამატებული</p>
+    <p class="state__text">მიდიხარ სხვა ქალაქში? დაამატე მგზავრობა და გზის ხარჯი ნაწილობრივ დაიფარე.</p>
+    <button type="button" class="btn btn--primary" (click)="startAsDriver()">მგზავრობის დამატება</button>
+  </div>
+
+  <div class="carousel" *ngIf="!isLoadingTrips && recentTrips.length > 0">
+    <button type="button" class="carousel__arrow carousel__arrow--left" (click)="scrollCarousel(tripsTrack, -1)" aria-label="წინა მგზავრობები">‹</button>
+
+    <ul class="carousel__track" #tripsTrack tabindex="0" aria-label="მძღოლების მგზავრობები">
+      <li *ngFor="let trip of recentTrips; trackBy: trackById">
+        <article class="listing-card">
+          <div class="listing-card__image">
+            <img
+              *ngIf="trip.images && trip.images.length > 0; else noTripImage"
+              [src]="trip.images[0]"
+              [alt]="'მგზავრობა: ' + trip.from + ' – ' + trip.to"
+              loading="lazy" />
+            <ng-template #noTripImage><span class="listing-card__placeholder" aria-hidden="true">🚗</span></ng-template>
+            <span class="listing-card__count" *ngIf="trip.images && trip.images.length > 1">
+              +{{ trip.images.length - 1 }} ფოტო
+            </span>
+          </div>
+
+          <div class="listing-card__body">
+            <p class="listing-card__who">{{ shortName(trip.driverName, 'მძღოლი') }}</p>
+
+            <p class="route">
+              <span class="route__city">{{ trip.from }}</span>
+              <span class="route__arrow" aria-label="–">→</span>
+              <span class="route__city">{{ trip.to }}</span>
+            </p>
+
+            <dl class="facts facts--3">
+              <div><dt>გასვლა</dt><dd>{{ formatDateTime(trip.departureDate) }}</dd></div>
+              <div><dt>თავისუფალი</dt><dd>{{ trip.availableSpace }} კგ</dd></div>
+              <div><dt>ფასი</dt><dd>{{ trip.pricePerKg }} ₾/კგ</dd></div>
+            </dl>
+
+            <p class="listing-card__orders" *ngIf="trip.acceptedShippings && trip.acceptedShippings.length > 0">
+              ✓ უკვე აქვს {{ trip.acceptedShippings.length }} შეკვეთა
+            </p>
+
+            <a class="btn btn--primary btn--block" [routerLink]="'/trip/' + trip._id">
+              მგზავრობის ნახვა
+              <span class="sr-only">: {{ trip.from }} – {{ trip.to }}</span>
+            </a>
+          </div>
+        </article>
+      </li>
+    </ul>
+
+    <button type="button" class="carousel__arrow carousel__arrow--right" (click)="scrollCarousel(tripsTrack, 1)" aria-label="შემდეგი მგზავრობები">›</button>
+  </div>
+</section>
+
+<!-- ============ 3 ნაბიჯი ============ -->
+<section class="steps" aria-labelledby="steps-title">
+  <div class="steps__inner">
+    <h2 id="steps-title" class="steps__title">დაიწყე 3 მარტივი ნაბიჯით</h2>
+
+    <ol class="steps__list">
+      <li class="steps__item" *ngFor="let step of steps">
+        <span class="steps__number" aria-hidden="true">{{ step.id }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.description }}</p>
+      </li>
+    </ol>
+
+    <div class="steps__cta">
+      <button type="button" class="btn btn--primary btn--lg" (click)="startAsSender()">ამანათის გაგზავნა</button>
+      <a class="link-more link-more--light" routerLink="/howtowork">როგორ მუშაობს დეტალურად</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ნდობა ============ -->
+<section class="trust" aria-label="რატომ ჩვენთან">
+  <ul class="trust__list">
+    <li class="trust__item" *ngFor="let item of trust">
+      <span class="trust__icon" aria-hidden="true">{{ item.icon }}</span>
+      <div>
+        <p class="trust__title">{{ item.title }}</p>
+        <p class="trust__text">{{ item.text }}</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<!-- ============ ვისთვისაა ============ -->
+<section class="audience" aria-labelledby="audience-title">
+  <h2 id="audience-title" class="section-title section-title--center">გგზავნა: ორივე მხარისთვის მოსახერხებელია</h2>
+
+  <div class="audience__grid">
+    <article class="audience__card audience__card--sender">
+      <h3>თუ გინდა ამანათის გაგზავნა</h3>
+      <ul>
+        <li>ფასი შეიძლება უფრო ხელმისაწვდომი იყოს, რადგან მძღოლი ისედაც მიდის იმ მიმართულებით</li>
+        <li>არჩევანამდე ხედავ მძღოლის პროფილს და მგზავრობის დეტალებს</li>
+        <li>დეტალებს მძღოლთან შიდა ჩატში აზუსტებ</li>
+      </ul>
+      <button type="button" class="btn btn--primary" (click)="startAsSender()">ამანათის გაგზავნა</button>
+    </article>
+
+    <article class="audience__card audience__card--driver">
+      <h3>თუ გზაში ხარ</h3>
+      <ul>
+        <li>გზის ხარჯი ნაწილობრივ ან სრულად შეგიძლია დაიფარო</li>
+        <li>თავად წყვეტ, რომელ შეკვეთას მიიღებ</li>
+        <li>კარგი შეფასებები ზრდის ნდობას და მეტ შეკვეთას გიტანს</li>
+      </ul>
+      <button type="button" class="btn btn--primary" (click)="startAsDriver()">მგზავრობის დამატება</button>
+    </article>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="section-title section-title--center">ხშირად დასმული კითხვები</h2>
+
+  <div class="faq__list">
+    <details class="faq__item" *ngFor="let faq of faqs">
+      <summary>{{ faq.question }}</summary>
+      <p>{{ faq.answer }}</p>
+    </details>
+  </div>
+
+  <p class="faq__more">
+    სხვა კითხვა გაქვს? <a routerLink="/support">მოგვწერე</a> ან გადაავლე თვალი <a routerLink="/rules">წესებს</a>.
+  </p>
+</section>
+
+<!-- ============ ფინალური CTA ============ -->
+<section class="final-cta" aria-labelledby="cta-title">
+  <h2 id="cta-title">{{ isLoggedIn ? 'რა გინდა გააკეთო დღეს?' : 'მზად ხარ დასაწყებად?' }}</h2>
+  <p>
+    {{ isLoggedIn
+      ? 'გამოაქვეყნე ამანათი ან დაამატე მგზავრობა.'
+      : 'დარეგისტრირდი უფასოდ და იპოვე მძღოლი შენს მიმართულებაზე.' }}
+  </p>
+
+  <div class="final-cta__buttons">
+    <ng-container *ngIf="!isLoggedIn; else loggedCta">
+      <button type="button" class="btn btn--primary btn--lg" routerLink="/register">უფასო რეგისტრაცია</button>
+      <button type="button" class="btn btn--ghost btn--lg" routerLink="/login">უკვე მაქვს ანგარიში</button>
+    </ng-container>
+
+    <ng-template #loggedCta>
+      <button type="button" class="btn btn--primary btn--lg" (click)="startAsSender()">ამანათის გაგზავნა</button>
+      <button type="button" class="btn btn--ghost btn--lg" (click)="startAsDriver()">მგზავრობის დამატება</button>
+    </ng-template>
+  </div>
+</section>
+
+<!-- ============ მიმართულებები და სერვისები: დახურული ბლოკი (ბმულები HTML-ში არის, Google კითხულობს) ============ -->
+<section class="seo-map" aria-labelledby="seo-map-title">
+  <details class="seo-map__box">
+    <summary class="seo-map__summary">
+      <span class="seo-map__icon" aria-hidden="true">🗺️</span>
+      <span class="seo-map__text">
+        <h2 id="seo-map-title" class="seo-map__title">მიმართულებები და სერვისები</h2>
+        <span class="seo-map__sub">ამანათის გაგზავნა საქართველოს ქალაქებს შორის</span>
+      </span>
+      <span class="seo-map__toggle" aria-hidden="true"></span>
+    </summary>
+
+    <div class="seo-map__grid">
+
+      <nav class="seo-map__col" aria-label="სერვისები">
+        <h3><span aria-hidden="true">📦</span> სერვისები</h3>
+        <ul>
+          <li><a routerLink="/amanatis-gagzavna">ამანათის გაგზავნა</a></li>
+          <li><a routerLink="/nivtis-gagzavna">ნივთის გაგზავნა</a></li>
+          <li><a routerLink="/sabutis-gagzavna">საბუთების გაგზავნა</a></li>
+          <li><a routerLink="/iafi-amanatis-gagzavna">იაფი გაგზავნა</a></li>
+          <li><a routerLink="/amanatis-gagzavna-dghes">გაგზავნა დღესვე</a></li>
+          <li><a routerLink="/amanatis-gagzavna-regionebshi">რეგიონებში გაგზავნა</a></li>
+          <li><a routerLink="/mdzgholebistvis">მძღოლებისთვის</a></li>
+        </ul>
+      </nav>
+
+      <nav class="seo-map__col" aria-label="გაგზავნა თბილისიდან">
+        <h3><span aria-hidden="true">🚚</span> თბილისიდან</h3>
+        <ul>
+          <li><a routerLink="/amanatis-gagzavna-tbilisi-batumi">თბილისიდან ბათუმში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-tbilisi-kutaisi">თბილისიდან ქუთაისში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-tbilisi-zugdidi">თბილისიდან ზუგდიდში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-tbilisi-telavi">თბილისიდან თელავში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-tbilisi-gori">თბილისიდან გორში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-tbilisi-rustavi">თბილისიდან რუსთავში</a></li>
+        </ul>
+      </nav>
+
+      <nav class="seo-map__col" aria-label="გაგზავნა თბილისში">
+        <h3><span aria-hidden="true">🏁</span> თბილისში</h3>
+        <ul>
+          <li><a routerLink="/amanatis-gagzavna-batumi-tbilisi">ბათუმიდან თბილისში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-kutaisi-tbilisi">ქუთაისიდან თბილისში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-zugdidi-tbilisi">ზუგდიდიდან თბილისში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-telavi-tbilisi">თელავიდან თბილისში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-gori-tbilisi">გორიდან თბილისში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-rustavi-tbilisi">რუსთავიდან თბილისში</a></li>
+        </ul>
+      </nav>
+
+      <nav class="seo-map__col" aria-label="სხვა მარშრუტები">
+        <h3><span aria-hidden="true">🛣️</span> სხვა მარშრუტები</h3>
+        <ul>
+          <li><a routerLink="/amanatis-gagzavna-kutaisi-batumi">ქუთაისიდან ბათუმში</a></li>
+          <li><a routerLink="/amanatis-gagzavna-batumi-kutaisi">ბათუმიდან ქუთაისში</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </details>
+</section>

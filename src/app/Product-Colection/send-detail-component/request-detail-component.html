@@ -1,0 +1,1199 @@
+<div class="page-shell">
+
+  <!-- =====================================================
+       BACKGROUND DELIVERY DECORATION
+       ===================================================== -->
+
+  <div class="background-decor" aria-hidden="true">
+
+    <!-- LEFT SIDE -->
+    <div class="decor-left">
+
+      <div class="route route-left-top">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="decor-pin pin-left-1">📍</div>
+
+      <div class="decor-package package-left-1">
+        <span class="package-icon">📦</span>
+      </div>
+
+      <div class="decor-car car-left-1">
+        <span>🚐</span>
+      </div>
+
+      <div class="decor-package package-left-2">
+        <span class="package-icon">📦</span>
+      </div>
+
+      <div class="decor-pin pin-left-2">📍</div>
+
+      <div class="route route-left-bottom">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="decor-car car-left-2">
+        <span>🚚</span>
+      </div>
+
+      <div class="decor-package package-left-3">
+        <span class="package-icon">📦</span>
+      </div>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="decor-right">
+
+      <div class="route route-right-top">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="decor-pin pin-right-1">📍</div>
+
+      <div class="decor-package package-right-1">
+        <span class="package-icon">📦</span>
+      </div>
+
+      <div class="decor-car car-right-1">
+        <span>🚐</span>
+      </div>
+
+      <div class="decor-pin pin-right-2">📍</div>
+
+      <div class="decor-package package-right-2">
+        <span class="package-icon">📦</span>
+      </div>
+
+      <div class="route route-right-middle">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="decor-car car-right-2">
+        <span>🚚</span>
+      </div>
+
+      <div class="decor-package package-right-3">
+        <span class="package-icon">📦</span>
+      </div>
+
+      <div class="decor-pin pin-right-3">📍</div>
+
+    </div>
+
+
+    <!-- SMALL BACKGROUND ELEMENTS -->
+
+    <div class="background-box box-1">📦</div>
+    <div class="background-box box-2">📦</div>
+    <div class="background-box box-3">📦</div>
+    <div class="background-box box-4">📦</div>
+
+    <div class="background-pin bg-pin-1">📍</div>
+    <div class="background-pin bg-pin-2">📍</div>
+    <div class="background-pin bg-pin-3">📍</div>
+    <div class="background-pin bg-pin-4">📍</div>
+
+  </div>
+
+
+  <!-- =====================================================
+       HEADER
+       ===================================================== -->
+
+  <header class="detail-header">
+
+    <div class="header-inner">
+
+      <!-- BACK -->
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBack()"
+        aria-label="უკან">
+
+        <span class="back-icon">←</span>
+
+        <span>უკან</span>
+
+      </button>
+
+
+      <!-- HEADER TEXT -->
+      <div class="header-content">
+
+        <span class="header-eyebrow">
+          DELIVERY REQUEST
+        </span>
+
+        <h1>
+          განცხადების<br>
+          დეტალები
+        </h1>
+
+        <p class="header-subtitle">
+          სრული მიმოხილვა გამგზავნისა და მძღოლის ხედვიდან
+        </p>
+
+
+        <div class="header-pills">
+
+          <span class="header-pill">
+
+            <span class="pill-dot orange"></span>
+
+            უსაფრთხო მიწოდება
+
+          </span>
+
+
+          <span class="header-pill">
+
+            <span class="pill-dot blue"></span>
+
+            რეალურ დროში კომუნიკაცია
+
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           HERO DELIVERY ICON
+           ================================================= -->
+
+      <div
+        class="delivery-hero-visual"
+        aria-hidden="true">
+
+        <div class="hero-glow"></div>
+
+        <div class="hero-ring ring-one"></div>
+        <div class="hero-ring ring-two"></div>
+        <div class="hero-ring ring-three"></div>
+
+        <div class="delivery-car-image">
+          🚐
+        </div>
+
+        <div class="hero-speed-line line-one"></div>
+        <div class="hero-speed-line line-two"></div>
+        <div class="hero-speed-line line-three"></div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       LOADING
+       ===================================================== -->
+
+  <section
+    *ngIf="isLoading"
+    class="loading-state"
+    aria-live="polite">
+
+    <div class="loading-orbit">
+
+      <div class="loading-box">
+        📦
+      </div>
+
+    </div>
+
+    <h2>
+      იტვირთება...
+    </h2>
+
+    <p>
+      განცხადების დეტალებს ვამზადებთ
+    </p>
+
+  </section>
+
+
+  <!-- =====================================================
+       ERROR
+       ===================================================== -->
+
+  <section
+    *ngIf="!isLoading && errorMessage"
+    class="error-state"
+    aria-live="assertive">
+
+    <div class="state-icon error-state-icon">
+      ⚠️
+    </div>
+
+    <h2>
+      ვერ მოხერხდა ჩატვირთვა
+    </h2>
+
+    <p>
+      {{ errorMessage }}
+    </p>
+
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="goBack()">
+
+      მთავარ გვერდზე დაბრუნება
+
+    </button>
+
+  </section>
+
+
+  <!-- =====================================================
+       MAIN CONTENT
+       ===================================================== -->
+
+  <main
+    *ngIf="!isLoading && !errorMessage && originalRequest"
+    class="request-content">
+
+
+    <!-- ===================================================
+         TABS
+         =================================================== -->
+
+    <nav
+      class="tab-navigation"
+      aria-label="განცხადების სექციები">
+
+
+      <button
+        type="button"
+        class="tab-button"
+        [class.active]="currentTab === 'original'"
+        (click)="currentTab = 'original'">
+
+        <span class="tab-icon">
+          📦
+        </span>
+
+        <span>
+          ორიგინალური განცხადება
+        </span>
+
+      </button>
+
+
+      <button
+        type="button"
+        class="tab-button"
+        [class.active]="currentTab === 'accepted'"
+        *ngIf="isAccepted || isInTransit || isDelivered"
+        (click)="currentTab = 'accepted'">
+
+        <span class="tab-icon">
+          ✅
+        </span>
+
+        <span>
+          მიღებული შეკვეთა
+        </span>
+
+      </button>
+
+
+      <button
+        type="button"
+        class="tab-button"
+        [class.active]="currentTab === 'trip'"
+        *ngIf="driverTrip"
+        (click)="currentTab = 'trip'">
+
+        <span class="tab-icon">
+          🚗
+        </span>
+
+        <span>
+          მძღოლის მგზავრობა
+        </span>
+
+      </button>
+
+    </nav>
+
+
+    <!-- ===================================================
+         ORIGINAL REQUEST
+         =================================================== -->
+
+    <section
+      class="tab-content"
+      *ngIf="currentTab === 'original'">
+
+
+      <!-- =================================================
+           SHIPMENT CARD
+           ================================================= -->
+
+      <article class="info-card">
+
+
+        <!-- CARD HEADER -->
+
+        <div class="card-header">
+
+          <div class="card-title-area">
+
+            <div class="card-icon orange-icon">
+              📦
+            </div>
+
+            <div>
+
+              <span class="card-kicker">
+                SHIPMENT INFORMATION
+              </span>
+
+              <h2>
+                გამგზავნის განცხადება
+              </h2>
+
+            </div>
+
+          </div>
+
+
+          <div
+            class="status-badge"
+            [style.background-color]="
+              getStatusColor(originalRequest.status)
+            ">
+
+            <span>
+              {{ getStatusIcon(originalRequest.status) }}
+            </span>
+
+            <span>
+              {{ getStatusLabel(originalRequest.status) }}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             QUICK OVERVIEW
+             ================================================= -->
+
+        <div class="quick-overview">
+
+
+          <div class="overview-item">
+
+            <span class="overview-icon blue-overview">
+              ⚖️
+            </span>
+
+            <div>
+
+              <span class="overview-label">
+                წონა
+              </span>
+
+              <strong>
+                {{ originalRequest.weight }} კგ
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="overview-divider"></div>
+
+
+          <div class="overview-item">
+
+            <span class="overview-icon orange-overview">
+              💰
+            </span>
+
+            <div>
+
+              <span class="overview-label">
+                ღირებულება
+              </span>
+
+              <strong>
+                {{ originalRequest.value }} ₾
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="overview-divider"></div>
+
+
+          <div class="overview-item">
+
+            <span class="overview-icon purple-overview">
+              📅
+            </span>
+
+            <div>
+
+              <span class="overview-label">
+                მიწოდება
+              </span>
+
+              <strong>
+                {{ formatDate(originalRequest.shipDate) }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             INFORMATION GRID
+             ================================================= -->
+
+        <div class="info-grid">
+
+
+          <!-- PHOTOS -->
+
+          <div
+            class="info-section full-width"
+            *ngIf="originalRequest.images?.length">
+
+            <div class="section-heading">
+
+              <div class="section-heading-icon blue-section-icon">
+                📷
+              </div>
+
+              <div>
+
+                <h3>
+                  ნივთის ფოტოები
+                </h3>
+
+                <p>
+                  ამანათის ვიზუალური დათვალიერება
+                </p>
+
+              </div>
+
+              <span class="photo-count">
+                {{ originalRequest.images.length }} ფოტო
+              </span>
+
+            </div>
+
+
+            <div class="photo-gallery">
+
+              <button
+                type="button"
+                class="photo-thumb"
+                *ngFor="
+                  let img of originalRequest.images;
+                  let i = index
+                "
+                (click)="openLightbox(i)"
+                [attr.aria-label]="'ფოტოს გახსნა ' + (i + 1)">
+
+                <img
+                  [src]="img"
+                  [alt]="'ამანათის ფოტო ' + (i + 1)"
+                  loading="lazy" />
+
+                <span class="photo-overlay">
+                  <span>↗</span>
+                </span>
+
+                <span class="photo-number">
+                  {{ i + 1 }}
+                </span>
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- ROUTE -->
+
+          <div class="info-section route-section">
+
+            <div class="section-heading">
+
+              <div class="section-heading-icon blue-section-icon">
+                📍
+              </div>
+
+              <div>
+
+                <h3>
+                  მიწოდების მარშრუტი
+                </h3>
+
+                <p>
+                  ამანათის გადაადგილების მიმართულება
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div class="route-box">
+
+              <div class="route-line"></div>
+
+
+              <div class="route-city from">
+
+                <span class="route-point"></span>
+
+                <div>
+
+                  <strong>
+                    საიდან
+                  </strong>
+
+                  <p>
+                    {{ originalRequest.from }}
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              <div class="route-arrow">
+                →
+              </div>
+
+
+              <div class="route-city to">
+
+                <span class="route-point"></span>
+
+                <div>
+
+                  <strong>
+                    სად
+                  </strong>
+
+                  <p>
+                    {{ originalRequest.to }}
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- PACKAGE DETAILS -->
+
+          <div class="info-section">
+
+            <div class="section-heading">
+
+              <div class="section-heading-icon orange-section-icon">
+                📊
+              </div>
+
+              <div>
+
+                <h3>
+                  ამანათის დეტალები
+                </h3>
+
+                <p>
+                  ძირითადი ინფორმაცია ნივთზე
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div class="detail-list">
+
+              <div class="detail-item">
+
+                <span class="label">
+                  წონა
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.weight }} კგ
+                </span>
+
+              </div>
+
+
+              <div class="detail-item">
+
+                <span class="label">
+                  ღირებულება
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.value }} ₾
+                </span>
+
+              </div>
+
+
+              <div class="detail-item">
+
+                <span class="label">
+                  აღწერა
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.description || '—' }}
+                </span>
+
+              </div>
+
+
+              <div
+                class="detail-item"
+                *ngIf="originalRequest.notes">
+
+                <span class="label">
+                  შენიშვნა
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.notes }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- DATE -->
+
+          <div class="info-section">
+
+            <div class="section-heading">
+
+              <div class="section-heading-icon purple-section-icon">
+                📅
+              </div>
+
+              <div>
+
+                <h3>
+                  დროის მონაცემები
+                </h3>
+
+                <p>
+                  განცხადების შექმნისა და მიწოდების დრო
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div class="detail-list">
+
+              <div class="detail-item">
+
+                <span class="label">
+                  შექმნილია
+                </span>
+
+                <span class="value">
+                  {{ formatDateTime(originalRequest.createdAt) }}
+                </span>
+
+              </div>
+
+
+              <div class="detail-item">
+
+                <span class="label">
+                  მიწოდების თარიღი
+                </span>
+
+                <span class="value">
+                  {{ formatDate(originalRequest.shipDate) }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- CONTACT -->
+
+          <div class="info-section">
+
+            <div class="section-heading">
+
+              <div class="section-heading-icon green-section-icon">
+                ☎️
+              </div>
+
+              <div>
+
+                <h3>
+                  საკონტაქტო ინფორმაცია
+                </h3>
+
+                <p>
+                  გამგზავნისა და მიმღების დეტალები
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div class="detail-list">
+
+              <div class="detail-item">
+
+                <span class="label">
+                  გამგზავნის სახელი
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.senderName || '—' }}
+                </span>
+
+              </div>
+
+
+              <div class="detail-item">
+
+                <span class="label">
+                  გამგზავნის ტელეფონი
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.senderPhone || '—' }}
+                </span>
+
+              </div>
+
+
+              <div class="detail-item">
+
+                <span class="label">
+                  მიმღების ტელეფონი
+                </span>
+
+                <span class="value">
+                  {{ originalRequest.recipientPhone || '—' }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- 👤 გამგზავნის პროფილი (ყველას ეჩვენება) -->
+            <button
+              type="button"
+              class="btn-status profile-open-btn"
+              *ngIf="recipientIdSafe"
+              (click)="openProfile()">
+
+              <span>👤</span>
+
+              გამგზავნის პროფილი
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <!-- =================================================
+           ACTIONS
+           ================================================= -->
+
+      <article
+        class="action-card"
+        *ngIf="isAuthenticated && !isOwnRequest">
+
+
+        <div class="action-card-header">
+
+          <div class="action-card-icon">
+            💬
+          </div>
+
+          <div>
+
+            <span class="card-kicker">
+              COMMUNICATION
+            </span>
+
+            <h3>
+              დაუკავშირდი გამგზავნს
+            </h3>
+
+            <p>
+
+              მიმდინარე სტატუსი:
+
+              <strong>
+                {{ getStatusLabel(originalRequest.status) }}
+              </strong>
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="status-buttons">
+
+
+          <button
+            type="button"
+            *ngIf="originalRequest.status === 'pending'"
+            class="btn-status btn-status--primary"
+            (click)="requestPickup()"
+            [disabled]="isSendingPickupRequest || pickupRequestSent">
+
+            <span>
+
+              {{
+                pickupRequestSent
+                  ? '✅ მოთხოვნა გაგზავნილია'
+                  : (
+                    isSendingPickupRequest
+                      ? 'იგზავნება...'
+                      : '🚚 ნივთის წაღება'
+                  )
+              }}
+
+            </span>
+
+          </button>
+
+
+          <button
+            type="button"
+            class="btn-status btn-status--blue"
+            (click)="openChat()">
+
+            <span>
+              💬
+            </span>
+
+            შეტყობინების გაგზავნა
+
+          </button>
+
+
+          <a
+            class="btn-status"
+            [href]="'mailto:' + (originalRequest.senderEmail || '')"
+            *ngIf="originalRequest.senderEmail">
+
+            <span>
+              ✉️
+            </span>
+
+            იმეილზე მიწერა
+
+          </a>
+
+
+          <a
+            class="btn-status"
+            [href]="'tel:' + (originalRequest.senderPhone || '')"
+            *ngIf="originalRequest.senderPhone">
+
+            <span>
+              📞
+            </span>
+
+            ნომერზე დარეკვა
+
+          </a>
+
+        </div>
+
+      </article>
+
+
+      <!-- OWN REQUEST -->
+
+      <div
+        class="own-request-badge"
+        *ngIf="isAuthenticated && isOwnRequest">
+
+        <span class="own-badge-icon">
+          ℹ️
+        </span>
+
+        <div>
+
+          <strong>
+            ეს თქვენი განცხადებაა
+          </strong>
+
+          <span>
+            სხვა მომხმარებლებს თქვენთან დაკავშირება შეუძლიათ.
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- UNAUTHORIZED -->
+
+      <article
+        class="action-card login-card"
+        *ngIf="!isAuthenticated">
+
+        <div class="action-card-icon login-icon">
+          🔐
+        </div>
+
+        <div class="login-content">
+
+          <h3>
+            მხოლოდ რეგისტრირებული მომხმარებლებისთვის
+          </h3>
+
+          <p>
+            გამგზავნთან დაკავშირების ან ნივთის წაღების მოთხოვნისთვის
+            გთხოვთ გაიაროთ ავტორიზაცია.
+          </p>
+
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="router.navigate(['/login'])">
+
+            🔐 დალოგინება
+
+          </button>
+
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- ===================================================
+         ACCEPTED
+         =================================================== -->
+
+    <section
+      class="empty-tab-card"
+      *ngIf="currentTab === 'accepted'">
+
+      <div class="empty-tab-icon">
+        ✅
+      </div>
+
+      <h2>
+        მიღებული შეკვეთა
+      </h2>
+
+      <p>
+        აქ გამოჩნდება მიღებული შეკვეთის სრული ინფორმაცია.
+      </p>
+
+    </section>
+
+
+    <!-- ===================================================
+         DRIVER TRIP
+         =================================================== -->
+
+    <section
+      class="empty-tab-card"
+      *ngIf="currentTab === 'trip'">
+
+      <div class="empty-tab-icon">
+        🚗
+      </div>
+
+      <h2>
+        მძღოლის მგზავრობა
+      </h2>
+
+      <p>
+        აქ გამოჩნდება მძღოლის მგზავრობის დეტალები.
+      </p>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================================
+       LIGHTBOX
+       ===================================================== -->
+
+  <div
+    class="lightbox-overlay"
+    *ngIf="
+      lightboxOpen &&
+      originalRequest &&
+      originalRequest.images?.length
+    "
+    (click)="closeLightbox()">
+
+
+    <div
+      class="lightbox-content"
+      (click)="$event.stopPropagation()">
+
+
+      <button
+        type="button"
+        class="lightbox-close"
+        (click)="closeLightbox()"
+        aria-label="დახურვა">
+
+        ✕
+
+      </button>
+
+
+      <button
+        type="button"
+        class="lightbox-nav lightbox-prev"
+        *ngIf="originalRequest.images.length > 1"
+        (click)="prevImage()"
+        aria-label="წინა ფოტო">
+
+        ‹
+
+      </button>
+
+
+      <img
+        [src]="originalRequest.images[lightboxIndex]"
+        [alt]="'ამანათის ფოტო ' + (lightboxIndex + 1)" />
+
+
+      <button
+        type="button"
+        class="lightbox-nav lightbox-next"
+        *ngIf="originalRequest.images.length > 1"
+        (click)="nextImage()"
+        aria-label="შემდეგი ფოტო">
+
+        ›
+
+      </button>
+
+
+      <div
+        class="lightbox-counter"
+        *ngIf="originalRequest.images.length > 1">
+
+        {{ lightboxIndex + 1 }}
+
+        /
+
+        {{ originalRequest.images.length }}
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       CHAT
+       ===================================================== -->
+
+<ng-template #chatPortal>
+  <app-chat-modal
+    class="mobile-chat-modal"
+    *ngIf="isChatOpen && originalRequest && !isOwnRequest"
+    [requestId]="originalRequest._id || ''"
+    [recipientId]="recipientIdSafe"
+    [recipientName]="originalRequest.senderName || 'გამგზავნი'"
+    [currentUserId]="currentUserId"
+    (close)="closeChat()">
+  </app-chat-modal>
+</ng-template>
+
+</div>
+
+<!-- =====================================================
+     👤 SENDER PROFILE MODAL — body-ში გადადის (ისევე როგორც ჩატი),
+     ამიტომ ზუსტად ხილვადი ეკრანის ცენტრში იხსნება და სქროლზე არ არის დამოკიდებული
+     ===================================================== -->
+<ng-template #profilePortal>
+
+  <div
+    class="profile-modal-layer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="გამგზავნის პროფილი"
+    (click)="closeProfile()">
+
+    <div
+      class="profile-modal-center"
+      (click)="$event.stopPropagation()">
+
+      <app-user-profile-modal
+        [userId]="recipientIdSafe"
+        role="sender"
+        (close)="closeProfile()">
+      </app-user-profile-modal>
+
+    </div>
+
+  </div>
+
+</ng-template>

@@ -1,0 +1,1522 @@
+// =====================================================
+// განცხადების დეტალების გვერდი — ნარინჯისფერი + მუქი ლურჯი
+// კლასების სახელები HTML-ის იდენტურია
+// =====================================================
+
+:host {
+  --navy: #14246b;
+  --navy-deep: #0d1a54;
+  --blue: #2a55d6;
+  --sky: #eaf2ff;
+  --sky-2: #d9e8ff;
+  --orange: #ff6a00;
+  --orange-2: #ff8f1f;
+  --orange-soft: #fff0e2;
+  --purple: #6a47e0;
+  --purple-soft: #eee9ff;
+  --green: #22b573;
+  --green-soft: #e3f7ee;
+  --red: #e5484d;
+  --text: #1a2350;
+  --muted: #5b6590;
+  --line: #e3e9f6;
+  --white: #ffffff;
+
+  --shadow: 0 10px 30px rgba(20, 36, 107, 0.12);
+  --shadow-sm: 0 4px 14px rgba(20, 36, 107, 0.08);
+  --shadow-lg: 0 24px 60px rgba(13, 26, 84, 0.22);
+
+  display: block;
+  color: var(--text);
+  font-family: 'Noto Sans Georgian', 'FiraGO', 'Segoe UI', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  h1, h2, h3, p {
+    margin: 0;
+  }
+
+  button {
+    font: inherit;
+  }
+}
+
+// =====================================================
+// გვერდის ჩარჩო და ფონი
+// =====================================================
+.page-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 24px 16px 72px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 106, 0, 0.1), transparent 32%),
+    radial-gradient(circle at 100% 0%, rgba(42, 85, 214, 0.1), transparent 32%),
+    linear-gradient(180deg, var(--sky) 0%, #f6f9ff 55%, var(--white) 100%);
+
+  // მთავარი შიგთავსი დეკორაციის ზემოთაა
+  > .detail-header,
+  > .loading-state,
+  > .error-state,
+  > .request-content {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// =====================================================
+// ფონის დეკორაცია (მხოლოდ დესკტოპზე ჩანს)
+// =====================================================
+.background-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.decor-left,
+.decor-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 15%;
+  opacity: 0.55;
+}
+
+.decor-left  { left: 0; }
+.decor-right { right: 0; }
+
+.route {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 4px;
+  height: 140px;
+
+  span {
+    flex: 1;
+    background: var(--orange-2);
+    border-radius: 4px;
+    opacity: 0.55;
+    animation: route-blink 2.4s ease-in-out infinite;
+
+    &:nth-child(2) { animation-delay: 0.25s; }
+    &:nth-child(3) { animation-delay: 0.5s; }
+    &:nth-child(4) { animation-delay: 0.75s; }
+  }
+
+  &-left-top     { top: 8%;  left: 32%; }
+  &-left-bottom  { top: 64%; left: 58%; }
+  &-right-top    { top: 10%; right: 30%; }
+  &-right-middle { top: 48%; right: 56%; }
+}
+
+@keyframes route-blink {
+  0%, 100% { opacity: 0.2; }
+  50%      { opacity: 0.8; }
+}
+
+.decor-pin,
+.background-pin {
+  position: absolute;
+  font-size: 1.6rem;
+  filter: drop-shadow(0 6px 8px rgba(20, 36, 107, 0.25));
+  animation: float 5s ease-in-out infinite;
+}
+
+.decor-package,
+.background-box {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  font-size: 1.7rem;
+  background: var(--white);
+  border: 1.5px solid var(--sky-2);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  animation: float 6s ease-in-out infinite;
+}
+
+.decor-car {
+  position: absolute;
+  font-size: 2.2rem;
+  filter: drop-shadow(0 8px 10px rgba(20, 36, 107, 0.25));
+  animation: float 7s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+// მარცხენა მხარე
+.pin-left-1     { top: 14%; left: 12%; }
+.package-left-1 { top: 22%; left: 40%; animation-delay: 0.6s; }
+.car-left-1     { top: 34%; left: 14%; animation-delay: 1.1s; }
+.package-left-2 { top: 48%; left: 52%; animation-delay: 1.6s; }
+.pin-left-2     { top: 58%; left: 18%; animation-delay: 0.3s; }
+.car-left-2     { top: 74%; left: 40%; animation-delay: 2s; }
+.package-left-3 { top: 86%; left: 12%; animation-delay: 0.9s; }
+
+// მარჯვენა მხარე
+.pin-right-1     { top: 12%; right: 14%; animation-delay: 0.4s; }
+.package-right-1 { top: 24%; right: 44%; animation-delay: 1.2s; }
+.car-right-1     { top: 36%; right: 12%; animation-delay: 0.8s; }
+.pin-right-2     { top: 50%; right: 40%; animation-delay: 1.8s; }
+.package-right-2 { top: 62%; right: 14%; animation-delay: 0.2s; }
+.car-right-2     { top: 76%; right: 38%; animation-delay: 1.4s; }
+.package-right-3 { top: 88%; right: 16%; animation-delay: 2.2s; }
+.pin-right-3     { top: 94%; right: 48%; animation-delay: 1s; }
+
+// პატარა ფონური ელემენტები
+.background-box {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  border-radius: 12px;
+  opacity: 0.6;
+
+  &.box-1 { top: 18%; left: 26%; }
+  &.box-2 { top: 70%; left: 30%; animation-delay: 1s; }
+  &.box-3 { top: 20%; right: 26%; animation-delay: 0.5s; }
+  &.box-4 { top: 78%; right: 28%; animation-delay: 1.5s; }
+}
+
+.background-pin {
+  font-size: 1.1rem;
+  opacity: 0.6;
+
+  &.bg-pin-1 { top: 40%; left: 28%; }
+  &.bg-pin-2 { top: 92%; left: 24%; animation-delay: 0.7s; }
+  &.bg-pin-3 { top: 44%; right: 26%; animation-delay: 1.3s; }
+  &.bg-pin-4 { top: 8%;  right: 24%; animation-delay: 0.2s; }
+}
+
+// =====================================================
+// ჰედერი
+// =====================================================
+.detail-header {
+  max-width: 1120px;
+  margin: 0 auto 24px;
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px 22px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--navy-deep), var(--navy) 55%, var(--blue));
+  border-radius: 30px;
+  box-shadow: var(--shadow-lg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.1px, transparent 1.3px);
+    background-size: 22px 22px;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -80px;
+    left: -60px;
+    width: 260px;
+    height: 260px;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 106, 0, 0.35), transparent 65%);
+  }
+}
+
+.back-button {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-weight: 700;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: translateX(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--orange-2);
+    outline-offset: 3px;
+  }
+}
+
+.header-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--white);
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+}
+
+.header-eyebrow {
+  align-self: flex-start;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--orange-2), var(--orange));
+  border-radius: 999px;
+}
+
+.header-subtitle {
+  max-width: 460px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+
+.pill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+
+  &.orange { background: var(--orange-2); box-shadow: 0 0 0 3px rgba(255, 143, 31, 0.3); }
+  &.blue   { background: #6aa6ff;         box-shadow: 0 0 0 3px rgba(106, 166, 255, 0.3); }
+}
+
+// ჰედერის ვიზუალი (მობილურზე იმალება)
+.delivery-hero-visual {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  z-index: 1;
+  display: none;
+  width: 220px;
+  height: 220px;
+  transform: translateY(-50%);
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 20px;
+  background: radial-gradient(circle, rgba(255, 143, 31, 0.5), transparent 70%);
+  border-radius: 50%;
+}
+
+.hero-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+
+  &.ring-one   { width: 110px; height: 110px; }
+  &.ring-two   { width: 160px; height: 160px; opacity: 0.7; }
+  &.ring-three { width: 210px; height: 210px; opacity: 0.4; }
+}
+
+.delivery-car-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 4.4rem;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
+  transform: translate(-50%, -50%);
+  animation: float 4s ease-in-out infinite;
+}
+
+.hero-speed-line {
+  position: absolute;
+  left: -30px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7));
+  border-radius: 3px;
+
+  &.line-one   { top: 40%; width: 60px; }
+  &.line-two   { top: 52%; width: 90px; }
+  &.line-three { top: 64%; width: 50px; }
+}
+
+// =====================================================
+// ჩატვირთვა და შეცდომა
+// =====================================================
+.loading-state,
+.error-state,
+.empty-tab-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  p {
+    color: var(--muted);
+  }
+}
+
+.loading-orbit {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 3px dashed var(--orange-2);
+  border-radius: 50%;
+  animation: spin 6s linear infinite;
+}
+
+.loading-box {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font-size: 1.7rem;
+  background: var(--orange-soft);
+  border-radius: 18px;
+  animation: spin 6s linear infinite reverse;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.state-icon,
+.empty-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  font-size: 2rem;
+  background: var(--sky);
+  border-radius: 50%;
+}
+
+.error-state-icon {
+  background: #fdeaea;
+  box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.1);
+}
+
+.empty-tab-icon {
+  background: var(--green-soft);
+}
+
+// =====================================================
+// ღილაკები
+// =====================================================
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--orange-2), var(--orange));
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(255, 106, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(255, 106, 0, 0.45);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+}
+
+// =====================================================
+// ძირითადი შიგთავსი და ტაბები
+// =====================================================
+.request-content {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.tab-navigation {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 6px;
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tab-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--navy);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    background: var(--sky);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--orange-2), var(--orange));
+    box-shadow: 0 8px 20px rgba(255, 106, 0, 0.35);
+  }
+}
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fade-up 0.3s ease both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// =====================================================
+// მთავარი ინფო-ბარათი
+// =====================================================
+.info-card,
+.action-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.info-card {
+  padding: 22px 18px 24px;
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card-title-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+}
+
+.card-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--orange);
+}
+
+.card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  font-size: 1.5rem;
+  border-radius: 16px;
+
+  &.orange-icon {
+    background: var(--orange-soft);
+    box-shadow: 0 6px 14px rgba(255, 106, 0, 0.2);
+  }
+}
+
+// ფერი მოდის [style.background-color]-დან
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+// =====================================================
+// სწრაფი მიმოხილვა
+// =====================================================
+.quick-overview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 16px;
+  background: linear-gradient(180deg, var(--sky), #f6f9ff);
+  border: 1.5px solid var(--sky-2);
+  border-radius: 22px;
+}
+
+.overview-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+}
+
+.overview-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.overview-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  font-size: 1.3rem;
+  border-radius: 14px;
+
+  &.blue-overview   { background: var(--sky-2); }
+  &.orange-overview { background: var(--orange-soft); }
+  &.purple-overview { background: var(--purple-soft); }
+}
+
+.overview-divider {
+  display: none;
+  width: 1.5px;
+  align-self: stretch;
+  background: var(--sky-2);
+}
+
+// =====================================================
+// ინფორმაციის ბადე
+// =====================================================
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.info-section {
+  min-width: 0;
+  padding: 18px;
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--sky-2);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  p {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+}
+
+.section-heading-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  font-size: 1.15rem;
+  border-radius: 14px;
+
+  &.blue-section-icon   { background: var(--sky); }
+  &.orange-section-icon { background: var(--orange-soft); }
+  &.purple-section-icon { background: var(--purple-soft); }
+  &.green-section-icon  { background: var(--green-soft); }
+}
+
+.photo-count {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy);
+  border-radius: 999px;
+}
+
+// =====================================================
+// ფოტო გალერეა
+// =====================================================
+.photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.photo-thumb {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--sky);
+  border: 2px solid var(--white);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+
+    .photo-overlay {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--white);
+  background: rgba(13, 26, 84, 0.5);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.photo-number {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--orange-2), var(--orange));
+  border-radius: 50%;
+}
+
+// =====================================================
+// მარშრუტი
+// =====================================================
+.route-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: linear-gradient(180deg, var(--sky), #f6f9ff);
+  border: 1.5px solid var(--sky-2);
+  border-radius: 18px;
+}
+
+.route-line {
+  position: absolute;
+  top: 34px;
+  bottom: 34px;
+  left: 25px;
+  width: 0;
+  border-left: 3px dashed var(--orange-2);
+  opacity: 0.7;
+}
+
+.route-city {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  strong {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  p {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  &.from .route-point {
+    background: var(--blue);
+    box-shadow: 0 0 0 5px rgba(42, 85, 214, 0.2);
+  }
+
+  &.to .route-point {
+    background: var(--orange);
+    box-shadow: 0 0 0 5px rgba(255, 106, 0, 0.22);
+  }
+}
+
+.route-point {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 1px;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+}
+
+// ისარი მობილურზე იმალება, ვერტიკალური ხაზი საკმარისია
+.route-arrow {
+  display: none;
+  align-self: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--orange);
+}
+
+// =====================================================
+// დეტალების სია
+// =====================================================
+.detail-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 0;
+  border-bottom: 1.5px dashed var(--sky-2);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .value {
+    font-weight: 700;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+  }
+}
+
+// პროფილის ღილაკი საკონტაქტო ბარათში
+.profile-open-btn {
+  margin-top: 16px;
+}
+
+// =====================================================
+// მოქმედებების ბარათი
+// =====================================================
+.action-card {
+  padding: 22px 18px;
+}
+
+.action-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  p {
+    font-size: 0.88rem;
+    color: var(--muted);
+
+    strong {
+      color: var(--orange);
+    }
+  }
+}
+
+.action-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font-size: 1.5rem;
+  background: var(--sky);
+  border-radius: 16px;
+}
+
+.status-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  color: var(--navy);
+  background: var(--white);
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--sky);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--orange-2), var(--orange));
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(255, 106, 0, 0.35);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--orange-2), var(--orange));
+      box-shadow: 0 12px 26px rgba(255, 106, 0, 0.45);
+    }
+  }
+
+  &--blue {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--blue), var(--navy));
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(20, 36, 107, 0.28);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--blue), var(--navy));
+      box-shadow: 0 12px 26px rgba(20, 36, 107, 0.38);
+    }
+  }
+}
+
+// საკუთარი განცხადება
+.own-request-badge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--sky);
+  border: 1.5px solid var(--sky-2);
+  border-radius: 22px;
+
+  strong {
+    display: block;
+    color: var(--navy);
+  }
+
+  span:not(.own-badge-icon) {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+}
+
+.own-badge-icon {
+  flex: none;
+  font-size: 1.6rem;
+}
+
+// ავტორიზაცია საჭიროა
+.login-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--orange-soft), var(--white));
+  border-color: rgba(255, 106, 0, 0.25);
+}
+
+.login-icon {
+  background: var(--white);
+  box-shadow: 0 8px 20px rgba(255, 106, 0, 0.25);
+}
+
+.login-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  p {
+    max-width: 440px;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+}
+
+// =====================================================
+// ფოტოს გადიდება (lightbox)
+// =====================================================
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(13, 26, 84, 0.88);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.2s ease both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.lightbox-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 82vh;
+    max-height: 82dvh;
+    object-fit: contain;
+    border: 3px solid var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.lightbox-close,
+.lightbox-nav {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--navy);
+  background: var(--white);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    color: var(--white);
+    background: var(--orange);
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--orange-2);
+    outline-offset: 3px;
+  }
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -6px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  font-size: 1.8rem;
+  transform: translateY(-50%);
+
+  &:hover {
+    transform: translateY(-50%) scale(1.08);
+  }
+}
+
+.lightbox-prev { left: 8px; }
+.lightbox-next { right: 8px; }
+
+.lightbox-counter {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  padding: 5px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy);
+  border: 2px solid var(--white);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+// ჩატის მოდალი (გარე კომპონენტი, აქ მხოლოდ ზემოთ ვაწყობთ)
+.mobile-chat-modal {
+  position: relative;
+  z-index: 3500;
+}
+
+// =====================================================
+// 👤 SENDER PROFILE MODAL — ზუსტად ეკრანის ცენტრში (მობილურზეც)
+// სქემა: layer (fixed, მთელი ეკრანი, flex)
+//          └─ center (margin:auto → ცენტრში რჩება, გრძელი კონტენტი სქროლდება)
+//               └─ app-user-profile-modal
+// =====================================================
+.profile-modal-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;                 // მობილურის მისამართების ზოლის გათვალისწინებით
+  z-index: 3200;
+  box-sizing: border-box;
+  display: flex;                  // margin:auto შვილისთვის = სრული ცენტრი
+  padding: 16px;
+  overflow-y: auto;               // გრძელი პროფილი სქროლდება ფენაში
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: rgba(13, 26, 84, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translateZ(0);       // შიდა position:fixed ელემენტები ამ ფენას დაეყრდნოს
+  animation: profile-fade-in 0.22s ease-out;
+}
+
+.profile-modal-center {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: auto;                   // ← ვერტიკალური და ჰორიზონტალური ცენტრი
+  animation: profile-pop-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+// შიდა მოდალის საკუთარი overlay/პოზიციონირება გადაიფარება,
+// რომ ზემოთ ან ქვემოთ არ გაიწიოს და ფონი ორმაგად არ დაიფაროს
+// :host-ის გარეშე, რადგან მოდალი body-ში გადაქვს (portal)
+::ng-deep .profile-modal-center app-user-profile-modal {
+  display: block;
+  width: 100%;
+
+  > * {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // შიდა ბარათი — მომრგვალებული, ლამაზი ჩრდილით, ეკრანს არ აჭარბებს
+  > * > * {
+    max-width: 100%;
+    border-radius: 28px;
+    box-shadow: 0 30px 80px rgba(13, 26, 84, 0.45);
+    overflow: hidden;
+  }
+}
+
+@keyframes profile-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes profile-pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// =====================================================
+// ტაბლეტი (640px-დან)
+// =====================================================
+@media (min-width: 640px) {
+  .page-shell {
+    padding: 32px 24px 88px;
+  }
+
+  .header-inner {
+    padding: 30px 32px;
+  }
+
+  .header-content h1 {
+    font-size: 2.4rem;
+  }
+
+  .info-card {
+    padding: 28px 26px 30px;
+  }
+
+  .quick-overview {
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    padding: 18px 22px;
+  }
+
+  .overview-divider {
+    display: block;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .photo-gallery {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .detail-item {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+
+    .value {
+      text-align: right;
+    }
+  }
+
+  .action-card {
+    padding: 26px 28px;
+  }
+
+  .status-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .btn-status {
+    flex: 1 1 200px;
+    width: auto;
+  }
+
+  .profile-open-btn {
+    width: 100%;
+    flex: none;
+  }
+
+  .login-card {
+    flex-direction: row;
+    text-align: left;
+    gap: 22px;
+  }
+
+  .login-content {
+    align-items: flex-start;
+  }
+
+  .lightbox-prev { left: 16px; }
+  .lightbox-next { right: 16px; }
+}
+
+// =====================================================
+// დესკტოპი (1080px-დან)
+// =====================================================
+@media (min-width: 1080px) {
+  .background-decor {
+    display: block;
+  }
+
+  .header-inner {
+    flex-direction: row;
+    align-items: center;
+    min-height: 260px;
+    padding: 36px 44px;
+  }
+
+  .header-inner .back-button {
+    position: absolute;
+    top: 22px;
+    left: 24px;
+  }
+
+  .header-content {
+    padding-top: 28px;
+  }
+
+  .delivery-hero-visual {
+    display: block;
+  }
+
+  // მარშრუტი ჰორიზონტალური ხდება
+  .route-section {
+    grid-column: 1 / -1;
+  }
+
+  .route-box {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 30px;
+  }
+
+  .route-line {
+    top: 50%;
+    right: 150px;
+    bottom: auto;
+    left: 150px;
+    height: 0;
+    border-top: 3px dashed var(--orange-2);
+    border-left: 0;
+  }
+
+  .route-city {
+    z-index: 1;
+    padding: 8px 16px 8px 10px;
+    background: var(--white);
+    border: 1.5px solid var(--sky-2);
+    border-radius: 999px;
+  }
+
+  .route-arrow {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--white);
+    background: linear-gradient(135deg, var(--orange-2), var(--orange));
+    border-radius: 50%;
+    box-shadow: 0 6px 14px rgba(255, 106, 0, 0.35);
+  }
+
+  .info-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  // ფოტოები და მარშრუტი სრულ სიგანეზე
+  .info-section.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .photo-gallery {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  // ვიწრო ბარათში label/value ისევ ერთმანეთის ქვეშაა
+  .info-section:not(.full-width):not(.route-section) .detail-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+
+    .value {
+      text-align: left;
+    }
+  }
+}
+
+// პატარა ეკრანები
+@media (max-width: 420px) {
+  .page-shell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .header-content h1 {
+    font-size: 1.7rem;
+  }
+
+  .tab-button {
+    padding: 9px 14px;
+    font-size: 0.9rem;
+  }
+
+  .profile-modal-layer {
+    padding: 12px;
+  }
+
+  ::ng-deep .profile-modal-center app-user-profile-modal > * > * {
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

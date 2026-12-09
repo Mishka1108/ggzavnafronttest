@@ -1,0 +1,1225 @@
+// =============================================================
+//  Driver profile (მძღოლის პროფილი) — გადაზიდვა დიზაინის სტილი
+//  თემა: ნარინჯისფერი + მუქი ლურჯი, ბარათები როგორც ბილეთი/ბირკა
+//  ფოკუსი: მძღოლისთვის ყველა მოქმედება ერთ შეხებაზე
+// =============================================================
+
+$orange:        #ff6a00;
+$orange-light:  #ff8a2b;
+$orange-soft:   #fff1e6;
+$navy:          #1b2a6b;
+$blue:          #2f5fd8;
+$blue-soft:     #e8f0ff;
+$green:         #1fa463;
+$green-dark:    #168a52;
+$green-soft:    #e3f6ec;
+$red:           #e11d48;
+$red-soft:      #ffe9ee;
+$text:          #1b2a4e;
+$muted:         #6b7796;
+$line:          #e4eaf6;
+$card:          #ffffff;
+$page-bg:       #eef4ff;
+
+$radius-lg: 28px;
+$radius-md: 20px;
+$radius-sm: 14px;
+
+$shadow-card:   0 18px 48px rgba(27, 42, 107, 0.10);
+$shadow-soft:   0 8px 24px rgba(27, 42, 107, 0.08);
+$shadow-orange: 0 10px 24px rgba(255, 106, 0, 0.35);
+$shadow-green:  0 10px 24px rgba(31, 164, 99, 0.32);
+
+$font: 'Noto Sans Georgian', 'BPG Nino Mtavruli', 'Segoe UI', system-ui, sans-serif;
+
+@mixin mobile { @media (max-width: 768px) { @content; } }
+@mixin tablet { @media (max-width: 1024px) { @content; } }
+
+@mixin pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+
+  &:hover:not(:disabled) { transform: translateY(-2px); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+}
+
+:host { display: block; }
+
+// -------------------------------------------------------------
+//  SHELL
+// -------------------------------------------------------------
+.profile-shell {
+  position: relative;
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 20px 120px;
+  font-family: $font;
+  color: $text;
+
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(1000px 420px at 75% -8%, #cfe0ff 0%, transparent 60%),
+      linear-gradient(180deg, #e6f0ff 0%, #f4f8ff 50%, #ffffff 100%);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  .field__input:focus-visible {
+    outline: 3px solid rgba($blue, 0.45);
+    outline-offset: 2px;
+  }
+
+  @include mobile { padding: 18px 14px 120px; }
+}
+
+// -------------------------------------------------------------
+//  HEADER
+// -------------------------------------------------------------
+.route-header {
+  margin-bottom: 24px;
+
+  &__path {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    margin-bottom: 14px;
+
+    .waypoint {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid $blue;
+      box-shadow: 0 0 0 4px rgba($blue, 0.15);
+
+      &--end {
+        border-color: $orange;
+        box-shadow: 0 0 0 4px rgba($orange, 0.2);
+        background: $orange;
+      }
+    }
+
+    .dash-line {
+      flex: 1;
+      border-top: 3px dashed $orange;
+      opacity: 0.6;
+      filter: drop-shadow(0 0 4px rgba($orange, 0.5));
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__eyebrow {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: $orange-soft;
+    color: $orange;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, 44px);
+    line-height: 1.15;
+    font-weight: 900;
+    color: $navy;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+}
+
+.btn-ghost {
+  @include pill-btn;
+  padding: 10px 20px;
+  border: 1.5px solid $navy;
+  background: rgba(255, 255, 255, 0.85);
+  color: $navy;
+  font-size: 14px;
+
+  &:hover:not(:disabled) { background: $navy; color: #fff; }
+
+  &--icon {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+  }
+}
+
+// -------------------------------------------------------------
+//  GRID — მთავარი სვეტი მარცხნივ/ზემოთ, პროფილი მარჯვნივ/ქვემოთ
+// -------------------------------------------------------------
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+
+  @include tablet { grid-template-columns: 1fr; }
+}
+
+.profile-sidebar-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 20px;
+
+  @include tablet { position: static; }
+}
+
+.profile-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+// -------------------------------------------------------------
+//  QUICK ACTIONS — დესკტოპზე ზემოთ, მობილურზე ქვემოთ ფიქსირებული
+// -------------------------------------------------------------
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+
+  @include mobile {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid $line;
+    box-shadow: 0 -10px 30px rgba(27, 42, 107, 0.12);
+  }
+}
+
+.qa {
+  @include pill-btn;
+  position: relative;
+  min-height: 58px;
+  padding: 10px 14px;
+  border: 1.5px solid $navy;
+  border-radius: $radius-md;
+  background: #fff;
+  color: $navy;
+  font-size: 14px;
+
+  &__icon { font-size: 22px; line-height: 1; }
+
+  &:hover:not(:disabled) { background: $navy; color: #fff; }
+
+  &--primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, $orange-light, $orange);
+    color: #fff;
+    box-shadow: $shadow-orange;
+    &:hover:not(:disabled) { background: linear-gradient(135deg, $orange, $orange-light); color: #fff; }
+  }
+
+  &.has-unread { animation: unread-pulse 2.2s ease-in-out infinite; border-color: $orange; }
+
+  @include mobile {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 56px;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    border-radius: 16px;
+
+    .qa__icon { font-size: 20px; }
+  }
+}
+
+.unread-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: $orange;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+
+  .qa & { position: absolute; top: 6px; right: 8px; }
+}
+
+@keyframes unread-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba($orange, 0.0); }
+  50%      { box-shadow: 0 0 0 6px rgba($orange, 0.2); }
+}
+
+// -------------------------------------------------------------
+//  TABS
+// -------------------------------------------------------------
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  border: 1px solid $line;
+  box-shadow: $shadow-soft;
+
+  @include mobile { gap: 2px; padding: 4px; }
+}
+
+.tab {
+  @include pill-btn;
+  position: relative;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: $muted;
+  font-size: 14px;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) { transform: none; background: $blue-soft; color: $navy; }
+
+  &.is-active {
+    background: linear-gradient(135deg, $navy, $blue);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba($navy, 0.28);
+  }
+
+  &__count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba($navy, 0.12);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 900;
+
+    &--hot { background: $orange; color: #fff; animation: unread-pulse 2.2s ease-in-out infinite; }
+  }
+
+  .is-active &__count { background: rgba(255, 255, 255, 0.25); }
+  .is-active &__count--hot { background: $orange; }
+
+  @include mobile {
+    flex-direction: column;
+    gap: 0;
+    min-height: 54px;
+    padding: 6px 2px;
+    font-size: 11.5px;
+
+    .tab__count { position: absolute; top: 2px; right: 4px; min-width: 18px; height: 18px; font-size: 10.5px; }
+  }
+}
+
+.tab-panel { display: flex; flex-direction: column; gap: 14px; animation: fade-in 0.2s ease both; }
+
+.sub-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: $navy;
+
+  &:first-child { margin-top: 0; }
+
+  &__count {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: $orange;
+    color: #fff;
+    font-size: 12px;
+  }
+}
+
+// -------------------------------------------------------------
+//  TAG CARD (ბირკა)
+// -------------------------------------------------------------
+.tag-card {
+  position: relative;
+  padding: 52px 22px 22px;
+  background: $card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+
+  &__strap {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 46px;
+    height: 34px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, $navy, $blue);
+    border-radius: 0 0 10px 10px;
+  }
+
+  &__grommet {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 2px 4px rgba(27, 42, 107, 0.35);
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding-bottom: 20px;
+  }
+
+  &__avatar {
+    width: 84px;
+    height: 84px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $orange-light, $orange);
+    color: #fff;
+    font-size: 30px;
+    font-weight: 900;
+    box-shadow: $shadow-orange, 0 0 0 5px #fff, 0 0 0 7px rgba($orange, 0.25);
+  }
+
+  &__name  { font-size: 21px; font-weight: 900; color: $navy; }
+  &__email { font-size: 13px; color: $muted; word-break: break-all; }
+
+  &__stamp {
+    margin-top: 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    border: 1.5px solid currentColor;
+
+    &.stamp--driver { color: $orange; background: $orange-soft; }
+  }
+
+  &__perforation {
+    position: relative;
+    height: 0;
+    margin: 0 -22px 20px;
+    border-top: 2px dashed $line;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: $page-bg;
+    }
+    &::before { left: -11px; }
+    &::after  { right: -11px; }
+  }
+
+  &__status { margin-bottom: 18px; text-align: center; }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  &__edit { width: 100%; }
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+
+  &__text { font-size: 13px; font-weight: 800; color: $navy; }
+  &__text--empty { font-weight: 600; color: $muted; }
+}
+
+.status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
+  }
+
+  &--ok   { background: $green-soft;  color: $green; }
+  &--warn { background: $orange-soft; color: $orange; }
+}
+
+.status-phone {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: $navy;
+  letter-spacing: 0.02em;
+}
+
+.btn-tag {
+  @include pill-btn;
+  min-height: 48px;
+  padding: 10px 18px;
+  font-size: 14px;
+  border: 1.5px solid transparent;
+
+  &--outline {
+    background: #fff;
+    border-color: $navy;
+    color: $navy;
+    &:hover:not(:disabled) { background: $navy; color: #fff; }
+  }
+}
+
+.stat-chip {
+  padding: 12px 6px;
+  text-align: center;
+  border-radius: $radius-sm;
+  background: $blue-soft;
+
+  &__value { font-size: 20px; font-weight: 900; color: $navy; line-height: 1.2; }
+  &__label { margin-top: 2px; font-size: 11.5px; color: $muted; font-weight: 600; }
+
+  &--accent { background: $orange-soft; .stat-chip__value { color: $orange; } }
+}
+
+// -------------------------------------------------------------
+//  MANIFEST (ავტომობილი)
+// -------------------------------------------------------------
+.manifest-card {
+  padding: 22px;
+  background: $card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+
+  &__title { margin-bottom: 16px; font-size: 16px; font-weight: 800; color: $navy; }
+}
+
+.manifest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.manifest-item {
+  padding: 14px;
+  border-radius: $radius-sm;
+  background: linear-gradient(180deg, #fbfdff, #f4f8ff);
+  border: 1px solid $line;
+
+  &__label { font-size: 12px; color: $muted; margin-bottom: 6px; }
+  &__value { font-size: 15px; font-weight: 800; color: $text; }
+}
+
+.plate-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 2px solid $navy;
+  background: #fff;
+  color: $navy;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.skeleton-block {
+  padding: 40px 20px;
+  text-align: center;
+  border-radius: $radius-md;
+  background: linear-gradient(90deg, #f1f5ff 25%, #e4ecff 50%, #f1f5ff 75%);
+  background-size: 200% 100%;
+  color: $muted;
+  font-weight: 700;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+// -------------------------------------------------------------
+//  FORM PANEL
+// -------------------------------------------------------------
+.form-panel {
+  padding: 28px;
+  background: $card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  border-top: 5px solid $orange;
+
+  &__header {
+    margin-bottom: 22px;
+
+    h3 { margin: 6px 0 4px; font-size: 24px; font-weight: 900; color: $navy; }
+    p  { margin: 0; color: $muted; font-size: 14px; }
+  }
+
+  &__eyebrow {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: $orange-soft;
+    color: $orange;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  &__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+  @include mobile { padding: 18px; border-radius: $radius-md; }
+}
+
+.profile-form { display: flex; flex-direction: column; gap: 18px; }
+
+.field-grid {
+  display: grid;
+  gap: 16px;
+
+  &--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @include mobile { grid-template-columns: 1fr; }
+  }
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 -2px;
+    font-size: 14px;
+    font-weight: 800;
+    color: $navy;
+
+    &::after { content: ''; flex: 1; border-top: 2px dashed $line; }
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label { font-size: 13px; font-weight: 700; color: $muted; }
+
+  &__input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: $radius-sm;
+    border: 1.5px solid $line;
+    background: #f9fbff;
+    color: $text;
+    font-family: inherit;
+    font-size: 16px; // iOS-ზე zoom-ს თავიდან ასაცილებლად
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+
+    &:focus {
+      outline: none;
+      background: #fff;
+      border-color: $orange;
+      box-shadow: 0 0 0 4px rgba($orange, 0.15);
+    }
+
+    &:disabled { background: #eef1f8; color: $muted; cursor: not-allowed; }
+  }
+
+  &__hint { font-size: 12.5px; font-weight: 600; color: $red; }
+}
+
+// -------------------------------------------------------------
+//  BUTTONS
+// -------------------------------------------------------------
+.btn-primary {
+  @include pill-btn;
+  padding: 12px 24px;
+  border: 0;
+  background: linear-gradient(135deg, $orange-light, $orange);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: $shadow-orange;
+
+  &--danger { background: linear-gradient(135deg, #f43f5e, $red); box-shadow: 0 10px 24px rgba($red, 0.3); }
+}
+
+.btn-secondary {
+  @include pill-btn;
+  padding: 11px 22px;
+  border: 1.5px solid $navy;
+  background: #fff;
+  color: $navy;
+  font-size: 14px;
+
+  &:hover:not(:disabled) { background: $navy; color: #fff; }
+}
+
+// ✅ დიდი ღილაკები მოქმედებებისთვის
+.btn-accept {
+  @include pill-btn;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 0;
+  background: linear-gradient(135deg, #2cc47f, $green);
+  color: #fff;
+  font-size: 15px;
+  box-shadow: $shadow-green;
+}
+
+.btn-reject {
+  @include pill-btn;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1.5px solid rgba($red, 0.35);
+  background: $red-soft;
+  color: $red;
+  font-size: 15px;
+
+  &:hover:not(:disabled) { background: $red; color: #fff; border-color: $red; }
+}
+
+.btn-call {
+  @include pill-btn;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 8px 16px;
+  border: 1.5px solid $blue;
+  background: $blue-soft;
+  color: $navy;
+  font-size: 14px;
+
+  &:hover { background: $blue; color: #fff; }
+}
+
+.btn-toggle {
+  @include pill-btn;
+  padding: 9px 16px;
+  border: 1.5px solid $line;
+  background: #fff;
+  color: $navy;
+  font-size: 13px;
+}
+
+.btn-details {
+  @include pill-btn;
+  padding: 9px 16px;
+  border: 1.5px solid $navy;
+  background: transparent;
+  color: $navy;
+  font-size: 13px;
+
+  &:hover:not(:disabled) { background: $navy; color: #fff; }
+}
+
+.btn-delete {
+  @include pill-btn;
+  padding: 9px 14px;
+  border: 1.5px solid rgba($red, 0.35);
+  background: $red-soft;
+  color: $red;
+  font-size: 13px;
+
+  &:hover:not(:disabled) { background: $red; color: #fff; border-color: $red; }
+}
+
+.reviewed-badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: $orange-soft;
+  color: $orange;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.alert-error {
+  padding: 12px 16px;
+  border-radius: $radius-sm;
+  background: $red-soft;
+  border-left: 4px solid $red;
+  color: $red;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+// -------------------------------------------------------------
+//  STUB CARD (ბილეთი)
+// -------------------------------------------------------------
+.stub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.stub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border-radius: $radius-md;
+  border: 1px solid $line;
+  box-shadow: $shadow-soft;
+  animation: stub-in 0.4s ease both;
+  transition: box-shadow 0.2s, transform 0.2s;
+
+  &:hover { box-shadow: $shadow-card; }
+
+  // ახალი მოთხოვნები — ნარინჯისფერი ზედა ზოლი
+  &--action { border-top: 4px solid $orange; }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: $blue-soft;
+    overflow: hidden;
+
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  }
+
+  &__media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 44px;
+    background: linear-gradient(135deg, $blue-soft, $orange-soft);
+  }
+
+  &__media-count {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba($navy, 0.8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  &__route {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px 6px;
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 18px 16px;
+
+    p { margin: 0; font-size: 14px; line-height: 1.6; color: $muted; }
+    strong { color: $navy; font-weight: 800; }
+    .quote { font-style: italic; padding: 8px 12px; border-radius: 10px; background: #f4f8ff; color: $text; }
+  }
+
+  &__info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  &__earnings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: $radius-sm;
+    background: $green-soft;
+    color: $green;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__earnings-value { font-size: 15px; font-weight: 900; }
+
+  &__tear {
+    position: relative;
+    height: 0;
+    border-top: 2px dashed $line;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f2f7ff;
+      border: 1px solid $line;
+    }
+    &::before { left: -12px; }
+    &::after  { right: -12px; }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: $muted;
+  }
+
+  &__id { font-size: 12.5px; font-weight: 700; color: $muted; letter-spacing: 0.02em; }
+
+  &__footer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  // დიდი ღილაკების ზოლი ბარათის ბოლოს
+  &__actions {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 10px;
+    padding: 0 18px 18px;
+
+    &--single { grid-template-columns: 1fr; padding-top: 14px; }
+  }
+}
+
+.type-tag {
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+
+  &--trip   { background: $orange-soft; color: $orange; }
+  &--offer  { background: $blue-soft;   color: $navy; }
+  &--active { background: $green-soft;  color: $green-dark; }
+}
+
+@keyframes stub-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.route-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  border: 3px solid $blue;
+  background: #fff;
+
+  &--to { border-color: $orange; background: $orange; }
+}
+
+.route-name { font-size: 15px; font-weight: 800; color: $navy; white-space: nowrap; }
+
+.route-track { flex: 1; min-width: 16px; border-top: 2px dashed $orange; opacity: 0.55; }
+
+.info-cell {
+  padding: 10px;
+  border-radius: 12px;
+  background: #f4f8ff;
+
+  &__label { font-size: 11px; color: $muted; margin-bottom: 4px; }
+  &__value { font-size: 13px; font-weight: 800; color: $text; line-height: 1.35; }
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f4f8ff;
+  color: $navy;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+// ნაბიჯების ინდიკატორი: 1 აღება → 2 ჩაბარება → 3 დასრულება
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: #f1f4fb;
+  color: $muted;
+  font-size: 12px;
+  font-weight: 700;
+
+  i {
+    width: 20px;
+    height: 20px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid $line;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  &.is-done { background: $green-soft; color: $green-dark; i { background: $green; border-color: $green; color: #fff; } }
+}
+
+.hint {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: $orange;
+
+  &--wait { margin: 0; padding: 12px; border-radius: $radius-sm; background: $blue-soft; color: $navy; }
+}
+
+// -------------------------------------------------------------
+//  EMPTY STATE
+// -------------------------------------------------------------
+.empty-panel {
+  padding: 40px 20px;
+  text-align: center;
+  border-radius: $radius-md;
+  border: 2px dashed rgba($orange, 0.35);
+  background: $orange-soft;
+
+  &__icon  { font-size: 44px; margin-bottom: 8px; }
+  &__title { font-size: 18px; font-weight: 900; color: $navy; }
+  &__sub   { margin-top: 4px; font-size: 14px; color: $muted; }
+  &__cta   { margin-top: 16px; }
+}
+
+// -------------------------------------------------------------
+//  TOAST
+// -------------------------------------------------------------
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  z-index: 1300;
+  max-width: calc(100vw - 32px);
+  padding: 14px 22px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: $navy;
+  color: #fff;
+  font-family: $font;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 16px 40px rgba(14, 22, 58, 0.4);
+  animation: toast-in 0.25s ease both;
+
+  &--err { background: $red; }
+
+  @media (min-width: 769px) { bottom: 32px; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+// -------------------------------------------------------------
+//  MODALS
+// -------------------------------------------------------------
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(14, 22, 58, 0.72);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.2s ease both;
+}
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 28px;
+  background: #fff;
+  border-radius: $radius-lg;
+  border-top: 5px solid $orange;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  font-family: $font;
+  color: $text;
+
+  h3 { margin: 0 0 12px; padding-right: 36px; font-size: 20px; font-weight: 900; color: $navy; }
+
+  @include mobile { padding: 20px; border-radius: $radius-md; }
+}
+
+.modal-panel--confirm { max-width: 400px; }
+
+.confirm-text { margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: $muted; }
+
+// 💬 შეტყობინებების მოდალი
+.modal-panel--conversations {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: min(640px, 88vh);
+  height: min(640px, 88dvh);
+  overflow: hidden;
+
+  app-conversations-list {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .modal-close { z-index: 2; }
+
+  @include mobile { padding: 0; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: $blue-soft;
+  color: $navy;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover { background: $orange; color: #fff; }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+// ჩატი მობილურზე სრულ ეკრანზე
+.mobile-chat-modal {
+  @include mobile {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stub-card,
+  .modal-backdrop,
+  .skeleton-block,
+  .tab-panel,
+  .toast,
+  .menu-pop,
+  .qa.has-unread,
+  .tab__count--hot { animation: none; }
+}
+
+// -------------------------------------------------------------
+//  პროფილის ბირკის ღილაკები (რედაქტირება / გამოსვლა / წაშლა)
+// -------------------------------------------------------------
+.tag-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.link-danger {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: $red;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  border-radius: $radius-sm;
+
+  &:hover { background: $red-soft; }
+}

@@ -1,0 +1,369 @@
+<section class="send-parcel-wrapper">
+  <div class="send-parcel-container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="send-header">
+      <button class="back-btn" (click)="goBack()">
+        <span>←</span>
+        <span>უკან</span>
+      </button>
+      <h1 class="send-title">📦 განცხადების დამატება</h1>
+      <div></div>
+    </div>
+
+    <!-- ===== PROGRESS STEPS (2 steps only) ===== -->
+    <div class="steps-progress">
+      <div class="step-indicator" [class.active]="currentStep === 'details'" [class.completed]="currentStep !== 'details'">
+        <div class="step-circle">1</div>
+        <div class="step-label">დეტალები</div>
+      </div>
+      <div class="step-line" [class.completed]="currentStep !== 'details'"></div>
+
+      <div class="step-indicator" [class.active]="currentStep === 'confirmation'">
+        <div class="step-circle">2</div>
+        <div class="step-label">დადასტურება</div>
+      </div>
+    </div>
+
+    <!-- ===== ERROR/SUCCESS MESSAGES ===== -->
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span class="alert-icon">⚠️</span>
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success">
+      <span class="alert-icon">✓</span>
+      {{ successMessage }}
+    </div>
+
+    <!-- ===== STEP 1: PARCEL DETAILS ===== -->
+    <div *ngIf="currentStep === 'details'" class="step-content">
+      <div class="section-header">
+        <h2>რისი გაგზავნა გსურთ?</h2>
+        <p>შეავსეთ ძირითადი ინფორმაცია</p>
+      </div>
+
+      <form [formGroup]="detailsForm" class="details-form">
+        <!-- From & To Cities -->
+        <div class="form-row-2">
+          <div class="form-group autocomplete-wrapper" [class.dropdown-open]="showFromDropdown">
+            <label class="form-label">საიდან (ქალაქი)</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="from"
+              placeholder="ჩაწერეთ ან აირჩიეთ ქალაქი"
+              autocomplete="off"
+              [class.has-error]="isFieldInvalid('from')"
+              (input)="onFromInput($event)"
+              (focus)="onFromFocus()"
+              (blur)="onFromBlur()"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('from') && !showFromDropdown">ქალაქის არჩევა აუცილებელია</span>
+
+            <ul class="autocomplete-dropdown" *ngIf="showFromDropdown && filteredFromCities.length > 0">
+              <li
+                *ngFor="let city of filteredFromCities"
+                class="autocomplete-item"
+                (mousedown)="$event.preventDefault(); selectFromCity(city)"
+              >
+                {{ city }}
+              </li>
+            </ul>
+            <div class="autocomplete-dropdown autocomplete-empty" *ngIf="showFromDropdown && filteredFromCities.length === 0">
+              ქალაქი ვერ მოიძებნა
+            </div>
+          </div>
+
+          <div class="form-group autocomplete-wrapper" [class.dropdown-open]="showToDropdown">
+            <label class="form-label">სად (დანიშნულება)</label>
+            <input
+              type="text"
+              class="form-input"
+              formControlName="to"
+              placeholder="ჩაწერეთ ან აირჩიეთ ქალაქი"
+              autocomplete="off"
+              [class.has-error]="isFieldInvalid('to')"
+              (input)="onToInput($event)"
+              (focus)="onToFocus()"
+              (blur)="onToBlur()"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('to') && !showToDropdown">დანიშნულების ადგილის არჩევა აუცილებელია</span>
+
+            <ul class="autocomplete-dropdown" *ngIf="showToDropdown && filteredToCities.length > 0">
+              <li
+                *ngFor="let city of filteredToCities"
+                class="autocomplete-item"
+                (mousedown)="$event.preventDefault(); selectToCity(city)"
+              >
+                {{ city }}
+              </li>
+            </ul>
+            <div class="autocomplete-dropdown autocomplete-empty" *ngIf="showToDropdown && filteredToCities.length === 0">
+              ქალაქი ვერ მოიძებნა
+            </div>
+          </div>
+        </div>
+
+        <!-- Ship Date -->
+        <div class="form-group">
+          <label class="form-label">გაგზავნის თარიღი</label>
+          <input
+            type="date"
+            class="form-input"
+            formControlName="shipDate"
+            [class.has-error]="isFieldInvalid('shipDate')"
+          />
+          <span class="error-text" *ngIf="isFieldInvalid('shipDate')">თარიღის არჩევა აუცილებელია</span>
+        </div>
+
+        <!-- Description (What to send) -->
+        <div class="form-group">
+          <label class="form-label">რას გზავნით? (აღწერა)</label>
+          <textarea
+            class="form-input form-textarea"
+            formControlName="description"
+            placeholder="მაგ.: საბუთები, ტანსაცმელი, ტექნიკა, წიგნები..."
+            rows="3"
+            [class.has-error]="isFieldInvalid('description')"
+          ></textarea>
+          <span class="error-text" *ngIf="isFieldInvalid('description')">აღწერის შევსება აუცილებელია</span>
+        </div>
+
+        <!-- Weight & Value -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">მიახლოებითი წონა (კგ)</label>
+            <input
+              type="number"
+              class="form-input"
+              formControlName="weight"
+              placeholder="0.5"
+              min="0.1"
+              step="0.1"
+              [class.has-error]="isFieldInvalid('weight')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('weight')">წონა უნდა იყოს მინიმუმ 0.1 კგ</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">სავარაუდო ღირებულება (₾)</label>
+            <input
+              type="number"
+              class="form-input"
+              formControlName="value"
+              placeholder="100"
+              min="1"
+              [class.has-error]="isFieldInvalid('value')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('value')">ღირებულების მითითება აუცილებელია (უსაფრთხოებისთვის)</span>
+          </div>
+        </div>
+
+        <!-- Parcel Photos Upload -->
+        <div class="form-group">
+          <label class="form-label">გზავნილის ფოტო (არასავალდებულო, მაქს. 3)</label>
+
+          <div class="image-upload-area">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              (change)="onImagesSelected($event)"
+              class="file-input-hidden"
+              id="parcelImages"
+              #imageInput
+              [disabled]="isProcessingImages"
+            />
+            <label
+              for="parcelImages"
+              class="upload-trigger-btn"
+              *ngIf="imagePreviews.length < maxImages && !isProcessingImages"
+            >
+              <span class="upload-icon">📷</span>
+              <span>ფოტოს ატვირთვა</span>
+              <span class="upload-hint">{{ imagePreviews.length }}/{{ maxImages }}</span>
+            </label>
+
+            <div class="image-processing-indicator" *ngIf="isProcessingImages">
+              <span>⏳ ფოტო მუშავდება...</span>
+            </div>
+
+            <div class="image-previews" *ngIf="imagePreviews.length > 0">
+              <div class="image-preview-item" *ngFor="let preview of imagePreviews; let i = index">
+                <img [src]="preview" alt="გზავნილის ფოტო" />
+                <button
+                  type="button"
+                  class="remove-image-btn"
+                  (click)="removeImage(i)"
+                  [disabled]="isProcessingImages"
+                  aria-label="ფოტოს წაშლა"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <span class="error-text" *ngIf="imageError">{{ imageError }}</span>
+        </div>
+
+        <!-- Additional Notes -->
+        <div class="form-group">
+          <label class="form-label">დამატებითი პირობები (სურვილისამებრ)</label>
+          <textarea
+            class="form-input form-textarea"
+            formControlName="notes"
+            placeholder="მაგ.: მსხვრევადი ნივთი, საჭიროებს განსაკუთრებულ სიფრთხილეს..."
+            rows="2"
+          ></textarea>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">თქვენი ტელეფონის ნომერი</label>
+            <input
+              type="tel"
+              class="form-input"
+              formControlName="senderPhone"
+              placeholder="+995 5XX XXX XXX"
+              [class.has-error]="isFieldInvalid('senderPhone')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('senderPhone')">ტელეფონის ნომერი აუცილებელია</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">მიმღების ტელეფონის ნომერი</label>
+            <input
+              type="tel"
+              class="form-input"
+              formControlName="recipientPhone"
+              placeholder="+995 5XX XXX XXX"
+              [class.has-error]="isFieldInvalid('recipientPhone')"
+            />
+            <span class="error-text" *ngIf="isFieldInvalid('recipientPhone')">მიმღების ტელეფონის ნომერი აუცილებელია</span>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="submitDetails()"
+            [disabled]="isLoading"
+          >
+            {{ isLoading ? 'მუშავდება...' : '→ შემდეგი' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ===== STEP 2: CONFIRMATION ===== -->
+    <div *ngIf="currentStep === 'confirmation'" class="step-content">
+      <div class="section-header">
+        <h2>დადასტურება</h2>
+        <p>გადაამოწმეთ შეყვანილი ინფორმაცია</p>
+      </div>
+
+      <!-- SUMMARY CARD -->
+      <div class="summary-card">
+        <h3 class="summary-title">📦 გზავნილის დეტალები</h3>
+
+        <div class="summary-images" *ngIf="imagePreviews.length > 0">
+          <img
+            *ngFor="let preview of imagePreviews"
+            [src]="preview"
+            alt="გზავნილის ფოტო"
+            class="summary-image-thumb"
+          />
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span class="summary-label">საიდან:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.from }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">სად:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.to }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">თარიღი:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.shipDate ? formatDate(stepData.parcelDetails.shipDate) : '' }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">აღწერა:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.description }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">წონა:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.weight }} კგ</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">სავარაუდო ღირებულება:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.value }} ₾</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">თქვენი ტელეფონი:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.senderPhone }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">მიმღების ტელეფონი:</span>
+            <span class="summary-value">{{ stepData.parcelDetails?.recipientPhone }}</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <p>💡 მძღოლები თავად დაგიკავშირდებიან ტრანსპორტირების ღირებულებისა და პირობების შესათანხმებლად.</p>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="goBack()"
+          [disabled]="isSaving"
+        >
+          ← უკან
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="submitRequest()"
+          [disabled]="isSaving"
+        >
+          {{ isSaving ? 'ქვეყნდება...' : '✓ განცხადების გამოქვეყნება' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== STEP 3: SUCCESS ===== -->
+    <div *ngIf="currentStep === 'success'" class="step-content">
+      <div class="success-container">
+        <div class="success-icon">✓</div>
+        <h2>განცხადება წარმატებით გამოქვეყნდა!</h2>
+        <p>განცხადების ნომერი: <strong>{{ stepData.requestId }}</strong></p>
+
+        <div class="success-info">
+          <p>📱 დაინტერესებული მძღოლები მალე დაგიკავშირდებიან</p>
+          <p>💬 შეძლებთ დაკავშირებას როგორც ჩატით, ისე სატელეფონო ზარით</p>
+          <p>💰 ღირებულებაზე შეთანხმება მოხდება პირადი კომუნიკაციისას</p>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="finishAndReturn()"
+          >
+            ✓ პროფილზე დაბრუნება
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

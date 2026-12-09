@@ -1,0 +1,365 @@
+// =============================================================
+//  Login — გადაზიდვა დიზაინის სტილი
+// =============================================================
+
+$orange:        #ff6a00;
+$orange-light:  #ff8a2b;
+$orange-soft:   #fff1e6;
+$navy:          #1b2a6b;
+$blue:          #2f5fd8;
+$blue-soft:     #e8f0ff;
+$green:         #1fa463;
+$green-soft:    #e3f6ec;
+$red:           #e11d48;
+$red-soft:      #ffe9ee;
+$text:          #1b2a4e;
+$muted:         #6b7796;
+$line:          #e4eaf6;
+
+$radius-lg: 28px;
+$radius-sm: 14px;
+
+$shadow-card:   0 18px 48px rgba(27, 42, 107, 0.12);
+$shadow-orange: 0 10px 24px rgba(255, 106, 0, 0.35);
+
+$font: 'Noto Sans Georgian', 'BPG Nino Mtavruli', 'Segoe UI', system-ui, sans-serif;
+
+@mixin mobile { @media (max-width: 600px) { @content; } }
+
+// ფონი: ცისფერი გრადიენტი + ორანჟ/ლურჯი ტალღები ზევით და ქვევით
+@mixin sky-page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  overflow: hidden;
+  font-family: $font;
+  color: $text;
+  background:
+    radial-gradient(900px 420px at 75% -10%, #cfe0ff 0%, transparent 60%),
+    linear-gradient(180deg, #e6f0ff 0%, #f4f8ff 55%, #ffffff 100%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -150px;
+    right: -120px;
+    width: 440px;
+    height: 290px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $orange-light 0%, $orange 45%, $blue 46%, $navy 100%);
+    transform: rotate(-12deg);
+    opacity: 0.9;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -170px;
+    height: 260px;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(100deg, $orange 0%, $orange-light 28%, $blue 60%, $navy 100%);
+    opacity: 0.85;
+  }
+}
+
+@mixin white-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  padding: 36px 32px;
+  background: #fff;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  border-top: 5px solid $orange;
+
+  @include mobile { padding: 28px 20px; }
+}
+
+@mixin input-base {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-radius: $radius-sm;
+  border: 1.5px solid $line;
+  background: #f9fbff;
+  color: $text;
+  font-family: inherit;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+
+  &::placeholder { color: #a3adc6; }
+
+  &:focus {
+    outline: none;
+    background: #fff;
+    border-color: $orange;
+    box-shadow: 0 0 0 4px rgba($orange, 0.15);
+  }
+}
+
+@mixin primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, $orange-light, $orange);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: $shadow-orange;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px rgba($orange, 0.42); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+}
+
+@mixin spinner($size: 18px) {
+  display: inline-block;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+@mixin error-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: $radius-sm;
+  background: $red-soft;
+  border-left: 4px solid $red;
+  color: $red;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+// box-sizing აუცილებელია: მის გარეშე input-ის width:100% + padding
+// ბარათის სიგანეს აღემატება და მარჯვნივ გადმოდის
+:host {
+  display: block;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hero {
+  @include sky-page;
+
+  button:focus-visible,
+  .input:focus-visible {
+    outline: 3px solid rgba($blue, 0.45);
+    outline-offset: 2px;
+  }
+}
+
+.hero-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-side.login-side {
+  @include white-card;
+}
+
+.side-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+
+.side-title {
+  margin: 0;
+  text-align: center;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 900;
+  color: $navy;
+}
+
+.side-subtitle {
+  margin: -8px auto 0;
+  max-width: 340px;
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: $muted;
+}
+
+// SVG ილუსტრაცია: ლურჯი → მუქი ლურჯი, ნარინჯისფერი ბრენდის ფერზე
+.illustration {
+  display: grid;
+  place-items: center;
+  padding: 10px 0;
+  border-radius: $radius-sm;
+  background: linear-gradient(180deg, #f4f8ff, #fff);
+
+  .illustration-svg {
+    width: 150px;
+    height: 150px;
+    filter: drop-shadow(0 10px 16px rgba($navy, 0.15));
+
+    [stroke='#2563eb'] { stroke: $navy; }
+    [fill='#2563eb']   { fill: $navy; }
+    [stroke='#f97316'] { stroke: $orange; }
+  }
+}
+
+.error-message {
+  @include error-box;
+
+  .error-icon {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: $red;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: $muted;
+}
+
+.label-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.input {
+  @include input-base;
+
+  &.input-error { border-color: $red; background: #fff8f9; }
+  &.input-error:focus { box-shadow: 0 0 0 4px rgba($red, 0.15); }
+}
+
+.error-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $red;
+}
+
+.button-link-sm {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $orange;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.button {
+  font-family: inherit;
+  cursor: pointer;
+
+  &.button-primary { @include primary-btn; }
+
+  &.button-link-inline {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $orange;
+    font-size: 14px;
+    font-weight: 800;
+
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+}
+
+.loading-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  .loading-spinner { @include spinner; }
+}
+
+// "ან გააგრძელეთ" — წყვეტილი ხაზი ტექსტის გვერდებზე
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $muted;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 2px dashed $line;
+  }
+}
+
+.auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px;
+  border-radius: $radius-sm;
+  background: $blue-soft;
+  font-size: 14px;
+  color: $muted;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation-duration: 2.4s; }
+}

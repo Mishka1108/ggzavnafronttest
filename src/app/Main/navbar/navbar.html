@@ -1,0 +1,249 @@
+<a class="skip-link" href="#main-content" (click)="skipToContent($event)">
+  გადასვლა მთავარ კონტენტზე
+</a>
+
+<!-- ============ შეტყობინებების ბლოკი (ერთი შაბლონი — დესკტოპიც და მობილურიც) ============ -->
+<ng-template #notifBlock let-mobile="mobile">
+  <div class="notification-wrapper">
+    <button
+      type="button"
+      class="notification-button"
+      [attr.aria-label]="'შეტყობინებები' + (unreadCount > 0 ? ', წაუკითხავი: ' + unreadCount : '')"
+      aria-haspopup="true"
+      [attr.aria-expanded]="isNotifOpen"
+      (click)="toggleNotifications($event)">
+
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M18 9C18 5.686 15.314 3 12 3C8.686 3 6 5.686 6 9C6 16 3 17 3 18H21C21 17 18 16 18 9Z"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 21H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+
+      <span class="notification-button__label" *ngIf="mobile">შეტყობინებები</span>
+
+      <span class="notification-badge" *ngIf="unreadCount > 0" aria-hidden="true">
+        {{ unreadCount > 9 ? '9+' : unreadCount }}
+      </span>
+    </button>
+
+    <div
+      class="notification-dropdown"
+      *ngIf="isNotifOpen"
+      role="region"
+      aria-label="შეტყობინებები"
+      (click)="$event.stopPropagation()">
+
+      <div class="notification-dropdown__header">
+        <h2>შეტყობინებები</h2>
+        <button
+          type="button"
+          class="notification-dropdown__link"
+          *ngIf="notifications.length > 0"
+          (click)="clearAllNotifications()">
+          გასუფთავება
+        </button>
+      </div>
+
+      <ul class="notification-dropdown__list" *ngIf="notifications.length > 0; else emptyNotifications">
+        <li *ngFor="let item of notifications; trackBy: trackByIndex">
+          <button type="button" class="notification-item" (click)="onNotificationClick(item)">
+            <span
+              class="notification-item__icon"
+              [ngClass]="'notification-item__icon--' + accentFor(item.type)"
+              aria-hidden="true">
+              <ng-container [ngSwitch]="iconFor(item.type)">
+                <ng-container *ngSwitchCase="'box'">▣</ng-container>
+                <ng-container *ngSwitchCase="'check'">✓</ng-container>
+                <ng-container *ngSwitchCase="'x'">×</ng-container>
+                <ng-container *ngSwitchCase="'flag'">⚑</ng-container>
+                <ng-container *ngSwitchCase="'truck'">▰</ng-container>
+                <ng-container *ngSwitchCase="'chat'">◌</ng-container>
+                <ng-container *ngSwitchDefault>●</ng-container>
+              </ng-container>
+            </span>
+
+            <span class="notification-item__body">
+              <strong>{{ item.title }}</strong>
+              <span class="notification-item__text">{{ item.body }}</span>
+              <small>{{ timeAgo(item) }}</small>
+            </span>
+
+            <span class="notification-item__dot" *ngIf="isUnread(item)">
+              <span class="sr-only">წაუკითხავი</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+
+      <ng-template #emptyNotifications>
+        <p class="notification-dropdown__empty">ახალი შეტყობინება არ არის</p>
+      </ng-template>
+
+      <div class="notification-dropdown__footer">
+        <button type="button" class="notification-dropdown__link" (click)="goToProfile()">
+          გახსენი პროფილი
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<nav class="navbar" [class.navbar--menu-open]="isMenuOpen" aria-label="მთავარი ნავიგაცია">
+  <div class="navbar__pattern" aria-hidden="true"></div>
+  <div class="navbar__glow navbar__glow--orange" aria-hidden="true"></div>
+  <div class="navbar__glow navbar__glow--blue" aria-hidden="true"></div>
+
+  <div class="navbar__inner">
+    <!-- LOGO -->
+    <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="Ggzavna.ge — მთავარი გვერდი">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 142 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="brandWing" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#FF7A14"/>
+              <stop offset="1" stop-color="#FF6A00"/>
+            </linearGradient>
+            <linearGradient id="brandRoad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#0A3A8A"/>
+              <stop offset="1" stop-color="#05307F"/>
+            </linearGradient>
+          </defs>
+
+          <!-- ფრთები -->
+          <path d="M1 14 52 10l6 1.4v9.2L12 22Z" fill="url(#brandWing)"/>
+          <path d="M16 28.6 58.6 25.4v9.2L27 36Z" fill="url(#brandWing)"/>
+          <path d="M32.6 42 59 39l3 8-23 1.6Z" fill="url(#brandWing)"/>
+
+          <!-- ყუთი -->
+          <path d="M69 11 90 1.4 112 11 90.6 22Z" fill="#FF9A3D"/>
+          <path d="M67 14.5 89 23.6v22.4l-6 1.8-15.6-12.4Z" fill="#FF6A00"/>
+          <path d="M92.4 23.6 114 14.8v23L93 46Z" fill="#E55A00"/>
+
+          <!-- გზა -->
+          <path d="M37 57C55 70 95 76 118 60 134 49 140 32 121 18l-2 1c10 11 8 23-7 33C92 59 62 56 37 57Z" fill="url(#brandRoad)"/>
+          <path d="M50 62C70 67 100 66 117 54 128 45 129 32 121 22" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4.5"/>
+        </svg>
+      </span>
+      <span class="brand__text">Ggzavna<span>.ge</span></span>
+    </a>
+
+    <!-- HAMBURGER -->
+    <button
+      #menuToggle
+      type="button"
+      class="menu-toggle"
+      [class.menu-toggle--active]="isMenuOpen"
+      [attr.aria-label]="isMenuOpen ? 'მენიუს დახურვა' : 'მენიუს გახსნა'"
+      [attr.aria-expanded]="isMenuOpen"
+      aria-controls="site-menu"
+      (click)="toggleMenu($event)">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- MENU -->
+    <div class="nav-menu" id="site-menu" [class.nav-menu--open]="isMenuOpen">
+      <ul class="nav-links">
+        <li *ngFor="let link of links">
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: !!link.exact }"
+            (click)="closeMenu()">
+            {{ link.label }}
+          </a>
+        </li>
+      </ul>
+
+      <!-- MOBILE ACTIONS -->
+      <div class="mobile-actions">
+        <button type="button" class="mobile-action mobile-action--listings" (click)="go('/listing')">
+          <span>განცხადებები</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <ng-container *ngIf="isLoggedIn; else mobileGuest">
+          <div class="mobile-secondary-row">
+            <ng-container *ngTemplateOutlet="notifBlock; context: { mobile: true }"></ng-container>
+
+            <button type="button" class="profile-avatar-button" aria-label="ჩემი პროფილი" (click)="goToProfile()">
+              <span>{{ getUserInitials() }}</span>
+            </button>
+          </div>
+
+          <button
+            *ngFor="let action of actions"
+            type="button"
+            class="mobile-action"
+            [ngClass]="action.kind === 'primary' ? 'mobile-action--orange' : 'mobile-action--dark'"
+            (click)="go(action.path)">
+            {{ action.label }}
+          </button>
+        </ng-container>
+
+        <ng-template #mobileGuest>
+          <button type="button" class="mobile-action mobile-action--dark" (click)="go('/login')">შესვლა</button>
+          <button type="button" class="mobile-action mobile-action--orange" (click)="go('/register')">
+            უფასო რეგისტრაცია
+          </button>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- DESKTOP ACTIONS -->
+    <div class="desktop-actions">
+      <button type="button" class="desktop-listings" (click)="go('/listing')">
+        <span class="desktop-listings__dot" aria-hidden="true"></span>
+        განცხადებები
+      </button>
+
+      <ng-container *ngIf="!isLoggedIn; else desktopUser">
+        <button type="button" class="desktop-login" (click)="go('/login')">შესვლა</button>
+        <button type="button" class="desktop-register" (click)="go('/register')">უფასო რეგისტრაცია</button>
+      </ng-container>
+
+      <ng-template #desktopUser>
+        <button
+          *ngFor="let action of actions"
+          type="button"
+          [ngClass]="action.kind === 'primary' ? 'desktop-register' : 'desktop-ride'"
+          (click)="go(action.path)">
+          {{ action.label }}
+        </button>
+
+        <ng-container *ngTemplateOutlet="notifBlock; context: { mobile: false }"></ng-container>
+
+        <button type="button" class="profile-avatar-button" aria-label="ჩემი პროფილი" (click)="goToProfile()">
+          <span>{{ getUserInitials() }}</span>
+        </button>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- ANIMATED ROAD (დეკორატიულია) -->
+  <div class="road" aria-hidden="true">
+    <div class="road__line"></div>
+    <div class="road__car">
+      <div class="road__car-light"></div>
+      <svg viewBox="0 0 80 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="navbarCarGradient" x1="40" y1="4" x2="40" y2="30" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#5CABFF"/>
+            <stop offset="1" stop-color="#1F57C7"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 14.5L15 6H51L61 14.5H70C73.3 14.5 76 17.2 76 20.5V28H5V18C5 16.1 6.3 14.5 8 14.5Z" fill="url(#navbarCarGradient)"/>
+        <path d="M17 8H31V14H12L17 8Z" fill="#D9F0FF" fill-opacity=".92"/>
+        <path d="M34 8H50L57 14H34V8Z" fill="#D9F0FF" fill-opacity=".92"/>
+        <path d="M5 20H76" stroke="#FF6930" stroke-width="2.5"/>
+        <circle cx="19" cy="29" r="6" fill="#101827"/>
+        <circle cx="61" cy="29" r="6" fill="#101827"/>
+        <circle cx="19" cy="29" r="2.5" fill="#D7E2EE"/>
+        <circle cx="61" cy="29" r="2.5" fill="#D7E2EE"/>
+        <circle cx="72" cy="20" r="1.5" fill="#FFD166"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="nav-backdrop" [class.nav-backdrop--visible]="isMenuOpen" (click)="closeMenu()" aria-hidden="true"></div>
+</nav>
